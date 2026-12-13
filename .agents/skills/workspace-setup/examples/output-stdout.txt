@@ -1,0 +1,4 @@
+SESSION_NAME=2026-12-14, 블로그 글 초안 정리
+SESSION_DIR=<workspace>/2026-12-14, 블로그 글 초안 정리
+CONTEXT_FILE=<workspace>/2026-12-14, 블로그 글 초안 정리/context.md (created)
+TITLE_UPDATED=skipped(missing_env)

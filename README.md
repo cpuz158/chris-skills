@@ -46,11 +46,24 @@ ln -sfn ~/code/chris-skills/.agents/skills/pastel-sketch-diagram ~/.gemini/confi
 
 `~/.gemini/config/skills/` 아래에 같은 이름의 일반 폴더가 이미 있다면, 링크를 걸기 전에 해당 복사본 폴더를 먼저 지워야 합니다. 특정 프로젝트에서만 쓰고 싶다면 원하는 스킬 폴더를 `<프로젝트>/.agents/skills/` 아래에 복사하거나 링크합니다.
 
+## 프리뷰 카탈로그 자동 생성
+
+새 스킬을 추가하거나 `examples/` 샘플을 바꾼 뒤 아래 스크립트를 실행하면 전체 스킬 요약표([docs/catalog.md](./docs/catalog.md))와 검색·필터가 가능한 HTML 프리뷰 갤러리([docs/index.html](./docs/index.html))가 자동으로 갱신됩니다.
+
+```bash
+python3 scripts/generate_catalog.py --skills-dir .agents/skills --out-dir docs
+```
+
 ## 저장소 구조
 
 ```text
 chris-skills/
 ├── README.md
+├── docs/
+│   ├── catalog.md
+│   └── index.html
+├── scripts/
+│   └── generate_catalog.py
 └── .agents/
     └── skills/
         ├── pastel-sketch-diagram/
@@ -58,6 +71,10 @@ chris-skills/
         │   ├── SKILL.md
         │   ├── assets/
         │   │   └── overview.jpg
+        │   ├── examples/
+        │   │   ├── input.md
+        │   │   ├── output-light.jpg
+        │   │   └── output-dark.jpg
         │   └── references/
         │       ├── layouts.md
         │       └── style-guide.md
@@ -66,6 +83,10 @@ chris-skills/
             ├── SKILL.md
             ├── assets/
             │   └── overview.jpg
+            ├── examples/
+            │   ├── input.txt
+            │   ├── output-context.md
+            │   └── output-stdout.txt
             └── scripts/
                 └── init_session.sh
 ```

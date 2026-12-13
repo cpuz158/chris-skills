@@ -1,0 +1,48 @@
+name: Verify Skills & Preview Catalog
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check required files in each skill
+        run: |
+          set -euo pipefail
+          failed=0
+          for dir in .agents/skills/*/; do
+            [ -d "$dir" ] || continue
+            skill="$(basename "$dir")"
+            for req in SKILL.md README.md; do
+              if [ ! -f "${dir}${req}" ]; then
+                echo "::error::Missing ${req} in ${dir}"
+                failed=1
+              fi
+            done
+            if [ ! -d "${dir}examples" ] || [ -z "$(find "${dir}examples" -maxdepth 1 -type f ! -name '.*')" ]; then
+              echo "::error::Missing example files in ${dir}examples/ (add at least one input/output preview)"
+              failed=1
+            fi
+          done
+          exit "$failed"
+
+      - name: Verify docs catalog is up to date
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_catalog.py --skills-dir .agents/skills --out-dir docs
+          if [ -n "$(git status --porcelain -- docs/)" ]; then
+            echo "::error::docs/ is out of date. Run: python3 scripts/generate_catalog.py --skills-dir .agents/skills --out-dir docs"
+            git status --short -- docs/
+            exit 1
+          fi

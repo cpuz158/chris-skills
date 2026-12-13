@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Skills Preview Gallery</title>
+  <style>
+    :root {
+      --bg: #f8f7f4;
+      --card: #ffffff;
+      --ink: #1f2328;
+      --muted: #59636e;
+      --border: #d8dee4;
+      --accent: #0969da;
+      --chip: #eef2f6;
+      --warn-bg: #fff8c5;
+      --warn-ink: #7d4e00;
+      --ok-bg: #dafbe1;
+      --ok-ink: #116329;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 28px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    h1 { margin: 0; font-size: 20px; }
+    .source { font-size: 12px; color: var(--muted); font-family: monospace; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    input[type="search"] {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      min-width: 240px;
+      font-size: 14px;
+    }
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .chip.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    main {
+      max-width: 1280px;
+      margin: 24px auto;
+      padding: 0 24px 60px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 16px;
+      font-family: monospace;
+    }
+    .meta {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .desc {
+      margin: 0;
+      font-size: 13.5px;
+      color: #32383f;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--chip);
+      color: var(--ink);
+    }
+    .badge.effect { background: var(--warn-bg); color: var(--warn-ink); }
+    .badge.ok { background: var(--ok-bg); color: var(--ok-ink); }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    .tab {
+      border: none;
+      background: transparent;
+      font-size: 12.5px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .tab.active {
+      background: var(--chip);
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .preview-box {
+      background: #fafbfc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 12.5px;
+    }
+    .preview-box img {
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+      display: block;
+      margin-top: 6px;
+      border: 1px solid var(--border);
+    }
+    .preview-box pre {
+      margin: 6px 0 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 12px;
+      max-height: 220px;
+      overflow: auto;
+      background: #fff;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .empty {
+      color: var(--muted);
+      font-style: italic;
+    }
+    .ex-item { margin-bottom: 10px; }
+    .ex-item:last-child { margin-bottom: 0; }
+    .role-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--chip);
+      margin-right: 6px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <h1>AI Skills Preview Gallery (<span id="count">0</span>)</h1>
+      <span class="source">/home/cpuz/code/chris-skills/.agents/skills</span>
+    </div>
+    <div class="controls">
+      <input id="q" type="search" placeholder="스킬 이름, 설명, 부작용 검색..." />
+      <button class="chip active" data-filter="all">전체</button>
+      <button class="chip" data-filter="examples">실제 예시 있음</button>
+      <button class="chip" data-filter="overview">개요 이미지 있음</button>
+      <button class="chip" data-filter="shell">shell 사용</button>
+    </div>
+  </header>
+  <main>
+    <div id="grid" class="grid"></div>
+  </main>
+
+  <script>
+    const SKILLS = [{"slug": "pastel-sketch-diagram", "name": "pastel-sketch-diagram", "description": "Converts technical documents, notes, market analyses, architectures, workflows, or concepts into publication-ready 16:9 hand-drawn colored-pencil and soft-pastel sketchnote infographics. Analyzes content structure, selects from 10 visual layout archetypes, asks the user to choose between Light and Dark paper grounds when unspecified, composes an open-ended color theme across any hue, harmony, or pigment richness, and generates clean diagrams with crisp icons and legible typography. Use whenever the user asks to draw, visualize, or illustrate a context as a pastel pencil sketch diagram or sketchnote infographic.", "line_count": 127, "approx_tokens": 2931, "has_readme": true, "overview_image": "../.agents/skills/pastel-sketch-diagram/assets/overview.jpg", "scripts": [], "references": ["layouts.md", "style-guide.md"], "side_effects": ["subagent", "interactive"], "examples": [{"name": "input.md", "kind": "text", "role": "input", "rel_path": "../.agents/skills/pastel-sketch-diagram/examples/input.md", "size_kb": 0.3, "preview_text": "/pastel-sketch-diagram 우리 서비스 회원가입부터 결제까지의 4단계 흐름을 정리해 줘.\n\n1. 소셜 가입 (3초 간편 인증)\n2. 온보딩 설정 (관심 주제 3개 선택)\n3. 장바구니 담기 (할인 쿠폰 자동 적용)\n4. 원클릭 결제 (완료율 92%)\n"}, {"name": "output-dark.jpg", "kind": "image", "role": "output", "rel_path": "../.agents/skills/pastel-sketch-diagram/examples/output-dark.jpg", "size_kb": 604.1, "preview_text": ""}, {"name": "output-light.jpg", "kind": "image", "role": "output", "rel_path": "../.agents/skills/pastel-sketch-diagram/examples/output-light.jpg", "size_kb": 551.2, "preview_text": ""}]}, {"slug": "workspace-setup", "name": "workspace-setup", "description": "Initializes a conversation workspace by creating a `yyyy-mm-dd, <주제>` folder in the active workspace root, renaming the conversation session title to match `yyyy-mm-dd, <주제>`, and creating and continuously updating a `context.md` file inside that folder to preserve conversation context. Use when explicitly invoked (e.g. `/workspace-setup`), when required by workspace rules, or when starting a structured session that needs a dated folder and `context.md`.", "line_count": 62, "approx_tokens": 616, "has_readme": true, "overview_image": "../.agents/skills/workspace-setup/assets/overview.jpg", "scripts": ["init_session.sh"], "references": [], "side_effects": ["shell", "file-write", "network/api"], "examples": [{"name": "input.txt", "kind": "text", "role": "input", "rel_path": "../.agents/skills/workspace-setup/examples/input.txt", "size_kb": 0.1, "preview_text": "/workspace-setup 오늘 블로그 글 초안 정리하자\n"}, {"name": "output-context.md", "kind": "text", "role": "output", "rel_path": "../.agents/skills/workspace-setup/examples/output-context.md", "size_kb": 0.6, "preview_text": "# 2026-12-14, 블로그 글 초안 정리\n\n- **생성 일시**: 2026-12-14 00:40:05 +0900\n- **주제**: 블로그 글 초안 정리\n- **대화 ID**: `unknown`\n\n## 목표 (Goal)\n\n- (여기에 대화의 핵심 목표와 요구사항을 기록합니다.)\n\n## 결정 사항 (Decisions)\n\n- (확정된 방향, 규칙, 선택 사항을 기록합니다.)\n\n## 진행 로그 (Progress Log)\n\n- [2026-12-14 00:40:05 +0900] 세션 폴더 및 `context.md` 초기화\n\n## 관련 파일 (Files & Artifacts)\n\n- (생성/수정한 파일 경로를 기록합니다.)\n\n## 다음 단계 (Next Steps)\n\n- (남은 작업이나 후속 확인 사항을 기록합니다.)\n"}, {"name": "output-stdout.txt", "kind": "text", "role": "output", "rel_path": "../.agents/skills/workspace-setup/examples/output-stdout.txt", "size_kb": 0.2, "preview_text": "SESSION_NAME=2026-12-14, 블로그 글 초안 정리\nSESSION_DIR=<workspace>/2026-12-14, 블로그 글 초안 정리\nCONTEXT_FILE=<workspace>/2026-12-14, 블로그 글 초안 정리/context.md (created)\nTITLE_UPDATED=skipped(missing_env)\n"}]}];
+    let currentFilter = "all";
+    const tabState = {};
+
+    function esc(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function defaultTab(s) {
+      if (s.examples.length > 0) return "examples";
+      if (s.overview_image) return "overview";
+      return "spec";
+    }
+
+    function renderTabBody(s, tab) {
+      if (tab === "examples") {
+        if (!s.examples.length) {
+          return `<div class="empty">examples/ 폴더에 실제 입출력 예시가 아직 없습니다.</div>`;
+        }
+        return s.examples.map(ex => {
+          const head = `<span class="role-tag">${esc(ex.role)}</span><code>${esc(ex.name)}</code> (${ex.size_kb} KB)`;
+          if (ex.kind === "image") {
+            return `<div class="ex-item">${head}<img src="${esc(ex.rel_path)}" alt="${esc(ex.name)}" loading="lazy" /></div>`;
+          }
+          if (ex.kind === "text") {
+            return `<div class="ex-item">${head}<pre>${esc(ex.preview_text)}</pre></div>`;
+          }
+          return `<div class="ex-item">${head}</div>`;
+        }).join("");
+      }
+      if (tab === "overview") {
+        if (!s.overview_image) {
+          return `<div class="empty">assets/overview.* 이미지가 없습니다.</div>`;
+        }
+        return `<img src="${esc(s.overview_image)}" alt="${esc(s.name)} overview" loading="lazy" />`;
+      }
+      const scripts = s.scripts.length ? s.scripts.map(esc).join(", ") : "없음";
+      const refs = s.references.length ? s.references.map(esc).join(", ") : "없음";
+      return `
+        <div><strong>줄 수:</strong> ${s.line_count}줄 (약 ${s.approx_tokens} 토큰)</div>
+        <div><strong>scripts/:</strong> ${scripts}</div>
+        <div><strong>references/:</strong> ${refs}</div>
+        <div><strong>README.md:</strong> ${s.has_readme ? "있음" : "없음"}</div>
+      `;
+    }
+
+    function render() {
+      const query = document.getElementById("q").value.trim().toLowerCase();
+      const filtered = SKILLS.filter(s => {
+        if (currentFilter === "examples" && !s.examples.length) return false;
+        if (currentFilter === "overview" && !s.overview_image) return false;
+        if (currentFilter === "shell" && !s.side_effects.includes("shell")) return false;
+        if (!query) return true;
+        const hay = [s.name, s.description, ...s.side_effects].join(" ").toLowerCase();
+        return hay.includes(query);
+      });
+
+      document.getElementById("count").textContent = filtered.length;
+      const grid = document.getElementById("grid");
+      grid.innerHTML = filtered.map(s => {
+        const activeTab = tabState[s.slug] || defaultTab(s);
+        const badges = [
+          s.examples.length ? `<span class="badge ok">examples ${s.examples.length}</span>` : "",
+          ...s.side_effects.map(e => `<span class="badge effect">${esc(e)}</span>`),
+          s.scripts.length ? `<span class="badge">scripts ${s.scripts.length}</span>` : "",
+          s.references.length ? `<span class="badge">refs ${s.references.length}</span>` : "",
+        ].filter(Boolean).join("");
+
+        return `
+          <article class="card">
+            <div class="card-head">
+              <h2>${esc(s.name)}</h2>
+              <span class="meta">${s.line_count}L · ~${s.approx_tokens} tok</span>
+            </div>
+            <p class="desc">${esc(s.description)}</p>
+            <div class="badges">${badges}</div>
+            <div class="tabs">
+              <button class="tab ${activeTab === 'examples' ? 'active' : ''}" data-slug="${esc(s.slug)}" data-tab="examples">Examples (${s.examples.length})</button>
+              <button class="tab ${activeTab === 'overview' ? 'active' : ''}" data-slug="${esc(s.slug)}" data-tab="overview">Overview</button>
+              <button class="tab ${activeTab === 'spec' ? 'active' : ''}" data-slug="${esc(s.slug)}" data-tab="spec">Spec</button>
+            </div>
+            <div class="preview-box">${renderTabBody(s, activeTab)}</div>
+          </article>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          tabState[btn.dataset.slug] = btn.dataset.tab;
+          render();
+        });
+      });
+    }
+
+    document.getElementById("q").addEventListener("input", render);
+    document.querySelectorAll(".chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        currentFilter = chip.dataset.filter;
+        render();
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>
