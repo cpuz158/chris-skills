@@ -577,7 +577,8 @@ def main() -> None:
     html_path = out_dir / "index.html"
 
     md_path.write_text(render_markdown(specs), encoding="utf-8")
-    html_path.write_text(render_html(specs, str(skills_dir)), encoding="utf-8")
+    source_label = Path(args.skills_dir).as_posix()
+    html_path.write_text(render_html(specs, source_label), encoding="utf-8")
 
     print(f"Scanned {len(specs)} skills from {skills_dir}")
     print(f"Wrote {md_path}")
