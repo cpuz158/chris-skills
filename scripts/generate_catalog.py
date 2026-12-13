@@ -13,6 +13,7 @@ import html
 import json
 import os
 import re
+import shutil
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -114,7 +115,15 @@ def safe_relpath(target: Path, base_dir: Path) -> str:
     return Path(os.path.relpath(target.resolve(), base_dir.resolve())).as_posix()
 
 
-def collect_examples(skill_dir: Path, out_dir: Path) -> list[ExampleItem]:
+def stage_media(src: Path, media_root: Path, slug: str, out_dir: Path) -> str:
+    dest_dir = media_root / slug
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    dest = dest_dir / src.name
+    shutil.copy2(src, dest)
+    return safe_relpath(dest, out_dir)
+
+
+def collect_examples(skill_dir: Path, slug: str, out_dir: Path, media_root: Path) -> list[ExampleItem]:
     ex_dir = skill_dir / "examples"
     if not ex_dir.is_dir():
         return []
@@ -125,32 +134,38 @@ def collect_examples(skill_dir: Path, out_dir: Path) -> list[ExampleItem]:
             continue
         ext = path.suffix.lower()
         size_kb = round(path.stat().st_size / 1024, 1)
-        rel = safe_relpath(path, out_dir)
         if ext in IMAGE_EXTS:
+            rel = stage_media(path, media_root, slug, out_dir)
             items.append(ExampleItem(path.name, "image", classify_role(path.name), rel, size_kb, ""))
         elif ext in TEXT_EXTS:
+            rel = safe_relpath(path, out_dir)
             raw = path.read_text(encoding="utf-8", errors="replace")
             preview = raw[:MAX_TEXT_PREVIEW_CHARS]
             if len(raw) > MAX_TEXT_PREVIEW_CHARS:
                 preview += "\n... (truncated)"
             items.append(ExampleItem(path.name, "text", classify_role(path.name), rel, size_kb, preview))
         else:
+            rel = safe_relpath(path, out_dir)
             items.append(ExampleItem(path.name, "other", classify_role(path.name), rel, size_kb, ""))
     return items
 
 
-def find_overview_image(skill_dir: Path, out_dir: Path) -> str | None:
+def find_overview_image(skill_dir: Path, slug: str, out_dir: Path, media_root: Path) -> str | None:
     assets_dir = skill_dir / "assets"
     if not assets_dir.is_dir():
         return None
     for ext in (".jpg", ".jpeg", ".png", ".webp"):
         candidate = assets_dir / f"overview{ext}"
         if candidate.is_file():
-            return safe_relpath(candidate, out_dir)
+            return stage_media(candidate, media_root, slug, out_dir)
     return None
 
 
 def scan_skills(skills_dir: Path, out_dir: Path) -> list[SkillSpec]:
+    media_root = out_dir / "media"
+    if media_root.exists():
+        shutil.rmtree(media_root)
+
     specs: list[SkillSpec] = []
     for entry in sorted(skills_dir.iterdir(), key=lambda p: p.name.lower()):
         skill_dir = entry.resolve()
@@ -177,11 +192,11 @@ def scan_skills(skills_dir: Path, out_dir: Path) -> list[SkillSpec]:
                 line_count=len(text.splitlines()),
                 approx_tokens=max(1, len(text) // 4),
                 has_readme=(skill_dir / "README.md").is_file(),
-                overview_image=find_overview_image(skill_dir, out_dir),
+                overview_image=find_overview_image(skill_dir, entry.name, out_dir, media_root),
                 scripts=scripts,
                 references=references,
                 side_effects=detect_side_effects(text, scripts),
-                examples=collect_examples(skill_dir, out_dir),
+                examples=collect_examples(skill_dir, entry.name, out_dir, media_root),
             )
         )
     return specs

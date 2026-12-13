@@ -11,7 +11,7 @@ Total skills: **2**
 
 Converts technical documents, notes, market analyses, architectures, workflows, or concepts into publication-ready 16:9 hand-drawn colored-pencil and soft-pastel sketchnote infographics. Analyzes content structure, selects from 10 visual layout archetypes, asks the user to choose between Light and Dark paper grounds when unspecified, composes an open-ended color theme across any hue, harmony, or pigment richness, and generates clean diagrams with crisp icons and legible typography. Use whenever the user asks to draw, visualize, or illustrate a context as a pastel pencil sketch diagram or sketchnote infographic.
 
-![pastel-sketch-diagram overview](../.agents/skills/pastel-sketch-diagram/assets/overview.jpg)
+![pastel-sketch-diagram overview](media/pastel-sketch-diagram/overview.jpg)
 
 ### Examples
 
@@ -29,17 +29,17 @@ Converts technical documents, notes, market analyses, architectures, workflows, 
 
 - **output** (`output-dark.jpg`, 604.1 KB)
 
-  ![output-dark.jpg](../.agents/skills/pastel-sketch-diagram/examples/output-dark.jpg)
+  ![output-dark.jpg](media/pastel-sketch-diagram/output-dark.jpg)
 
 - **output** (`output-light.jpg`, 551.2 KB)
 
-  ![output-light.jpg](../.agents/skills/pastel-sketch-diagram/examples/output-light.jpg)
+  ![output-light.jpg](media/pastel-sketch-diagram/output-light.jpg)
 
 ## `workspace-setup`
 
 Initializes a conversation workspace by creating a `yyyy-mm-dd, <주제>` folder in the active workspace root, renaming the conversation session title to match `yyyy-mm-dd, <주제>`, and creating and continuously updating a `context.md` file inside that folder to preserve conversation context. Use when explicitly invoked (e.g. `/workspace-setup`), when required by workspace rules, or when starting a structured session that needs a dated folder and `context.md`.
 
-![workspace-setup overview](../.agents/skills/workspace-setup/assets/overview.jpg)
+![workspace-setup overview](media/workspace-setup/overview.jpg)
 
 ### Examples
 
