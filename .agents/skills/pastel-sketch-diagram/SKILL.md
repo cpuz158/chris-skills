@@ -4,11 +4,11 @@ description: >-
   Converts technical documents, notes, market analyses, architectures, workflows,
   or concepts into publication-ready 16:9 hand-drawn colored-pencil and soft-pastel
   sketchnote infographics. Analyzes content structure, selects from 10 visual layout
-  archetypes, composes an open-ended color theme across any hue, harmony, pigment
-  richness, or paper ground (light, tinted, kraft, or dark chalkboard), and generates
-  clean diagrams with crisp icons and legible typography. Use whenever the user asks
-  to draw, visualize, or illustrate a context as a pastel pencil sketch diagram or
-  sketchnote infographic.
+  archetypes, asks the user to choose between Light and Dark paper grounds when
+  unspecified, composes an open-ended color theme across any hue, harmony, or
+  pigment richness, and generates clean diagrams with crisp icons and legible
+  typography. Use whenever the user asks to draw, visualize, or illustrate a
+  context as a pastel pencil sketch diagram or sketchnote infographic.
 ---
 
 # Pastel Sketch Diagram (Sketchnote Infographic Engine)
@@ -50,17 +50,25 @@ Before designing, extract a compact mental/written blueprint from the user's con
    - Overlapping concepts → `venn-diagram`
 4. **Language & Aspect**: Match the user's language (`ko`, `en`, etc.). Default aspect is **16:9 landscape** (switch to **9:16 portrait** or **1:1 square** if requested).
 
-### Step 2: Select Layout × Composable Color Theme
-Read [references/layouts.md](./references/layouts.md) and [references/style-guide.md](./references/style-guide.md) to pair the best **Layout Archetype** with a **Color Theme** built using this priority order:
+### Step 2: Confirm Background Mode (Light vs. Dark) & Select Layout × Color Theme
+Read [references/layouts.md](./references/layouts.md) and [references/style-guide.md](./references/style-guide.md) to pair the best **Layout Archetype** with a **Color Theme**.
 
-1. **User-Specified Colors / Mood / Brand (Highest Priority)**: If the user names colors, hex codes, a mood, a season, a brand, or a ground (e.g., "matcha & espresso", "dark chalkboard with neon-chalk pastels", "sakura monochrome", "cobalt blueprint", `#1D3557` + `#E63946`), honor it directly and adapt it into authentic colored-pencil / chalk-pastel pigment tones.
-2. **Free Composition Across 3 Axes (Default When Unspecified)**: Compose a fresh palette instead of repeating the same muted presets:
-   - **Paper & Ink Ground**: Pick any light paper (`Warm Cream`, `Crisp Ivory`, `Pale Blush`, `Cool Mist`, `Soft Mint`, `Warm Kraft`, `Lavender Fog`) with matching dark ink (`Charcoal`, `Deep Navy`, `Espresso`, `Forest Ink`), **or** a dark ground (`Slate Chalkboard`, `Deep Blueprint Navy`, `Charcoal Paper`, `Dark Forest`) with luminous chalk-white/cream ink.
-   - **Color Harmony**: Pick a harmony matching the content structure—`Monochrome Tonal`, `Analogous`, `Complementary / Split-Complementary`, `Triadic / Tetradic`, `Botanical / Mineral Earth`, or `Single Spot Accent`.
-   - **Pigment Richness**: Choose `Airy Soft Pastel`, `Rich Colored-Pencil` (deeper, livelier matte pigment), or `Luminous Chalk-on-Dark`.
-3. **Inspiration Seed Library**: [references/style-guide.md](./references/style-guide.md) lists 12+ diverse seed palettes across the full color wheel as starting points—mix, swap hues, or invent new combinations freely.
+#### Mandatory Background Choice (Do Not Randomly Pick Light vs. Dark)
+Never randomly choose between a light paper background and a dark background.
+- **When unspecified (Default Gate)**: If the user has not already specified a background mode, paper ground, or dark/light theme in their request (and did not explicitly say to pick freely), **always pause before generating and ask the user to choose Light vs. Dark using `ask_question`** in the user's language:
+  - Light background option (put first with `(Recommended)`): Classic Light (`Warm Cream`, `Crisp Ivory`), Tinted Pastel (`Pale Blush`, `Cool Mist`, `Soft Mint`, `Lavender Fog`), or Warm Kraft paper with dark ink.
+  - Dark background option: Slate Chalkboard, Deep Blueprint Navy, Charcoal Matte, or Deep Forest Slate with luminous chalk ink.
+- **When already specified**: If the user explicitly names a light or dark ground (e.g., "라이트 배경", "다크 칠판", "블루프린트", "크래프트 용지", `#FAF6EE`, `#1A273B`) or explicitly delegates the choice ("배경은 알아서 골라줘"), skip the prompt and proceed directly.
 
-- **When to confirm**: If the user's request is open-ended or explicitly asks to explore visual directions, briefly offer 2–3 distinct `Layout × Color Theme` proposals (spanning different color worlds, not minor variants of one palette) via `ask_question` before generating. If the user asks to generate directly (or specifies a color theme), proceed immediately.
+#### Color Theme Priority Order (Within the Chosen Background Mode)
+1. **User-Specified Colors / Mood / Brand (Highest Priority)**: If the user names colors, hex codes, a mood, a season, or a brand (e.g., "matcha & espresso", "sakura monochrome", "cobalt blueprint", `#1D3557` + `#E63946`), honor it directly and adapt it into authentic colored-pencil / chalk-pastel pigment tones matching the chosen background mode.
+2. **Free Composition Across 3 Axes**: Compose a fresh palette inside the user's chosen Light or Dark ground instead of repeating the same muted presets:
+   - **Paper & Ink Ground (Axis A)**: Pick a paper/ink pair strictly from the chosen mode—Light (`Classic Light`, `Tinted Pastel`, or `Organic Kraft & Sand` with dark ink) **or** Dark (`Slate Chalkboard`, `Deep Blueprint Navy`, `Charcoal Matte`, or `Deep Forest Slate` with luminous chalk-white/cream ink).
+   - **Color Harmony (Axis B)**: Pick a harmony matching the content structure—`Monochrome Tonal`, `Analogous`, `Complementary / Split-Complementary`, `Triadic / Tetradic`, `Botanical / Mineral Earth`, or `Single Spot Accent`.
+   - **Pigment Richness (Axis C)**: Choose `Airy Soft Pastel` or `Rich Colored-Pencil` for Light grounds, or `Luminous Chalk-on-Dark` for Dark grounds.
+3. **Inspiration Seed Library**: [references/style-guide.md](./references/style-guide.md) lists 12+ diverse seed palettes tagged by `Light` and `Dark` mode—mix, swap hues, or invent new combinations freely within the chosen mode.
+
+- **Optional deeper exploration**: If the user explicitly asks to explore multiple visual directions, combine the Light/Dark choice with 2–3 distinct `Layout × Color Theme` proposals via `ask_question` before generating.
 
 ### Step 3: Build the Visual Hierarchy Spec
 Compress the content into a clean, scannable sketchnote hierarchy:
