@@ -4,11 +4,12 @@ description: >-
   Converts technical documents, notes, market analyses, architectures, workflows,
   or concepts into publication-ready 16:9 hand-drawn colored-pencil and soft-pastel
   sketchnote infographics. Analyzes content structure, selects from 10 visual layout
-  archetypes, asks the user to choose between Light and Dark paper grounds when
-  unspecified, composes an open-ended color theme across any hue, harmony, or
-  pigment richness, and generates clean diagrams with crisp icons and legible
-  typography. Use whenever the user asks to draw, visualize, or illustrate a
-  context as a pastel pencil sketch diagram or sketchnote infographic.
+  archetypes, asks the user to choose Light vs. Dark paper grounds and label
+  language (Korean, English, or Mixed Korean & English) when unspecified, composes
+  an open-ended color theme across any hue, harmony, or pigment richness, and
+  generates clean diagrams with crisp icons and legible typography. Use whenever
+  the user asks to draw, visualize, or illustrate a context as a pastel pencil
+  sketch diagram or sketchnote infographic.
 ---
 
 # Pastel Sketch Diagram (Sketchnote Infographic Engine)
@@ -48,17 +49,26 @@ Before designing, extract a compact mental/written blueprint from the user's con
    - Recurring loop / market cycle → `circular-flow`
    - Layered stack / tiers → `hierarchical-layers`
    - Overlapping concepts → `venn-diagram`
-4. **Language & Aspect**: Match the user's language (`ko`, `en`, etc.). Default aspect is **16:9 landscape** (switch to **9:16 portrait** or **1:1 square** if requested).
+4. **Aspect & Requested Preferences**: Default aspect is **16:9 landscape** (switch to **9:16 portrait** or **1:1 square** if requested). Note whether the user already specified a **background mode** (Light/Dark) or **diagram label language** (Korean, English, or Mixed Korean & English); any unspecified item will be confirmed in Step 2.
 
-### Step 2: Confirm Background Mode (Light vs. Dark) & Select Layout × Color Theme
+### Step 2: Confirm Background Mode & Label Language, Then Select Layout × Color Theme
 Read [references/layouts.md](./references/layouts.md) and [references/style-guide.md](./references/style-guide.md) to pair the best **Layout Archetype** with a **Color Theme**.
 
-#### Mandatory Background Choice (Do Not Randomly Pick Light vs. Dark)
-Never randomly choose between a light paper background and a dark background.
-- **When unspecified (Default Gate)**: If the user has not already specified a background mode, paper ground, or dark/light theme in their request (and did not explicitly say to pick freely), **always pause before generating and ask the user to choose Light vs. Dark using `ask_question`** in the user's language:
-  - Light background option (put first with `(Recommended)`): Classic Light (`Warm Cream`, `Crisp Ivory`), Tinted Pastel (`Pale Blush`, `Cool Mist`, `Soft Mint`, `Lavender Fog`), or Warm Kraft paper with dark ink.
-  - Dark background option: Slate Chalkboard, Deep Blueprint Navy, Charcoal Matte, or Deep Forest Slate with luminous chalk ink.
-- **When already specified**: If the user explicitly names a light or dark ground (e.g., "라이트 배경", "다크 칠판", "블루프린트", "크래프트 용지", `#FAF6EE`, `#1A273B`) or explicitly delegates the choice ("배경은 알아서 골라줘"), skip the prompt and proceed directly.
+#### Mandatory Pre-Generation Choices (Background Mode & Label Language)
+Never guess randomly between Light vs. Dark grounds, and never assume the diagram's text label language when the user has not stated it. Collect every missing choice in **a single `ask_question` call** (in the user's language) before generating:
+
+1. **Background Mode (if unspecified)**:
+   - Light background option (put first with `(Recommended)`): Classic Light (`Warm Cream`, `Crisp Ivory`), Tinted Pastel (`Pale Blush`, `Cool Mist`, `Soft Mint`, `Lavender Fog`), or Warm Kraft paper with dark ink.
+   - Dark background option: Slate Chalkboard, Deep Blueprint Navy, Charcoal Matte, or Deep Forest Slate with luminous chalk ink.
+2. **Diagram Text Label Language (if unspecified)**:
+   - **한글 (Korean)**: Render titles, section headers, and labels in crisp Korean Hangul (keeping exact identifiers, tickers, or numbers verbatim only where required).
+   - **영어 (English)**: Render all titles, section headers, and labels in concise English.
+   - **한글 + 영어 혼용 (Mixed Korean & English)**: Combine natural Korean labels with English technical terms, acronyms, or short English headers/subtitles.
+   - Place `(Recommended)` on the single option that best fits the user's source content (for example, `한글` or `한글 + 영어 혼용` for Korean technical notes, `English` for English notes).
+
+- **Skip only what is already specified**:
+  - If only one of the two is missing, ask **only** that missing question.
+  - If the user already specified a light/dark ground (e.g., "라이트 배경", "다크 칠판", "블루프린트", "크래프트 용지", `#FAF6EE`, `#1A273B`) **and** a label language (e.g., "한글로", "영어로", "한영 혼용으로", "in English", "bilingual"), or explicitly delegated both ("배경이랑 언어는 알아서 골라줘"), skip `ask_question` and proceed immediately.
 
 #### Color Theme Priority Order (Within the Chosen Background Mode)
 1. **User-Specified Colors / Mood / Brand (Highest Priority)**: If the user names colors, hex codes, a mood, a season, or a brand (e.g., "matcha & espresso", "sakura monochrome", "cobalt blueprint", `#1D3557` + `#E63946`), honor it directly and adapt it into authentic colored-pencil / chalk-pastel pigment tones matching the chosen background mode.
@@ -76,9 +86,10 @@ Compress the content into a clean, scannable sketchnote hierarchy:
 - **Focal Anchor**: Define 1 dominant visual centerpiece matching the chosen layout (e.g., central cycle ring, waterline iceberg, arched bridge, oversized hero bento card with bold metric).
 - **Sections / Nodes**: 3–5 main visual groups max, with **2–3 short items** per group.
 - **Color Role Assignment**: Assign 2–5 harmonized colors intentionally—1 primary anchor color, 1–3 distinct group colors, and 1 highlight accent for key metrics or callouts.
-- **Strict Label Economy**:
-  - Korean: **2–10 characters** (max 2 short lines per node). Avoid full prose sentences.
-  - English: **2–5 words** per node.
+- **Strict Label Economy** (match the chosen label language):
+  - **Korean (`ko`)**: **2–10 characters** (max 2 short lines per node). Avoid full prose sentences.
+  - **English (`en`)**: **2–5 words** per node in crisp Title Case or concise phrases.
+  - **Mixed Korean & English (`ko+en`)**: Keep Korean explanations short (**2–10 characters**) paired with exact English technical terms, acronyms, or concise English headers (e.g., `"01. API Gateway 연동"`, `"Auto Scaling 자동 확장"`), max 2 short lines per node.
 - **Icon Pairing**: Assign 1 simple 3–6 stroke hand-drawn line icon per key item (from [references/style-guide.md](./references/style-guide.md)).
 
 ### Step 4: Generate the Image
@@ -96,7 +107,7 @@ Art Style & Texture:
 - Crisp, slightly organic hand-drawn <INK_TONE> outlines (<INK_HEX>) with consistent medium stroke weight.
 - Custom <THEME_NAME> color palette (<HARMONY_TYPE> harmony): <LIST_2_TO_5_NAMED_COLORS_WITH_HEX_AND_ROLES>, paired with <INNER_SURFACE_DESCRIPTION_AND_HEX> card/label surfaces, generous open paper breathing room (20-25%), and clear visual hierarchy.
 - Charming 3-6 stroke hand-drawn line icons lightly shaded with matching colored-pencil or chalk accents.
-- Clean, highly legible neat <Korean Hangul / English> hand-lettered rounded sans-serif typography in high-contrast <TEXT_INK_TONE> (<TEXT_INK_HEX>). Ensure every single character is crisp, well-formed, and 100% accurately spelled.
+- Clean, highly legible neat <TEXT_LANGUAGE_SPEC: Korean Hangul / English / Mixed Korean Hangul and English> hand-lettered rounded sans-serif typography in high-contrast <TEXT_INK_TONE> (<TEXT_INK_HEX>). Ensure every single character is crisp, well-formed, and 100% accurately spelled.
 - Strictly 2D hand-drawn illustration filling the full frame edge-to-edge. No 3D renders, no photorealism, no glossy digital gradients, no drop shadows, no device frames, no cluttered background doodles.
 
 Layout & Visual Hierarchy:
@@ -119,7 +130,7 @@ Layout & Visual Hierarchy:
 Once `image-generator` returns the saved image path:
 1. Open the image with `read_file` to inspect it directly.
 2. Verify all 5 criteria:
-   - **Text legibility & spelling**: Zero typos, missing strokes, or garbled Hangul/English characters; exact numbers preserved; high contrast against paper/card surface.
+   - **Text legibility, language & spelling**: Matches the user's selected label language (`Korean`, `English`, or `Mixed Korean & English`); zero typos, missing strokes, or garbled Hangul/English characters; exact numbers preserved; high contrast against paper/card surface.
    - **Dynamic layout & hierarchy**: Matches the chosen layout archetype with a clear focal anchor and breathing room—not a cramped wall of identical boxes.
    - **Color theme & dry-media fidelity**: Reflects the chosen custom color theme accurately with authentic colored-pencil / chalk-pastel paper texture—no glossy digital gradients or sterile clip-art look.
    - **Icon & label balance**: Every icon matches its label and sits cleanly without overlapping text or borders.

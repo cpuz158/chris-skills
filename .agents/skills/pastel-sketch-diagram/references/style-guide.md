@@ -110,6 +110,9 @@ To achieve publication-grade sketchnote quality instead of a plain boxed flowcha
 
 ## 5. Language & Typography Guardrails
 
+Always confirm the diagram's text label language (`Korean`, `English`, or `Mixed Korean & English`) with the user via `ask_question` when unspecified in the request.
+
 - **Korean (`ko`)**: Use `clean, highly legible neat Korean Hangul hand-lettered rounded sans-serif typography, crisp well-formed Hangul strokes`. Keep each card label under ~12 Korean characters (or split cleanly across 2 short lines). Preserve exact numbers, units, and tickers verbatim.
-- **English (`en`)**: Use crisp Title Case for headers and concise labels. Preserve acronyms (`AI`, `HBM`, `ROI`, `API`, `SQL`) exactly.
+- **English (`en`)**: Use `clean, highly legible neat English hand-lettered rounded sans-serif typography` with crisp Title Case for headers and concise 2–5 word labels. Preserve acronyms (`AI`, `HBM`, `ROI`, `API`, `SQL`) exactly.
+- **Mixed Korean & English (`ko+en`)**: Use `clean, highly legible neat Korean Hangul and English hand-lettered rounded sans-serif typography with balanced visual weight between Hangul and Latin letters`. Pair concise Korean labels with exact English technical terms, product names, acronyms, or short English headers (e.g., `"01. Pipeline 자동화"`, `"Vector DB 검색"`), keeping every node within 2 short lines.
 - **Zero Garbled Micro-Text**: Never put tiny paragraph text inside illustrations. Represent secondary details with icons, short labels, or bold data callouts.
