@@ -199,18 +199,20 @@ print(json.dumps({
 }, ensure_ascii=False))
 ' "$CONV_ID" "$TITLE_NAME")"
 
-  HTTP_CODE="$(curl -sS -o /tmp/ws_setup_resp.json -w "%{http_code}" -X POST \
+  CURL_META="$(curl -sS -o /tmp/ws_setup_resp.json -w "%{http_code}\n%{content_type}" -X POST \
     "http://${ANTIGRAVITY_LS_ADDRESS}/product.v1.ConversationService/UpdateConversation" \
     -H "Content-Type: application/json" \
     -H "Connect-Protocol-Version: 1" \
     -H "x-antigravity-csrf-token: ${ANTIGRAVITY_CSRF_TOKEN}" \
     -d "$PAYLOAD" || true)"
+  HTTP_CODE="$(printf '%s\n' "$CURL_META" | sed -n '1p')"
+  CONTENT_TYPE="$(printf '%s\n' "$CURL_META" | sed -n '2p' | tr -d '\r')"
 
-  if [[ "$HTTP_CODE" == "200" ]]; then
+  if [[ "$HTTP_CODE" == "200" && "${CONTENT_TYPE,,}" == application/json* ]]; then
     TITLE_STATUS="ok"
   else
-    TITLE_STATUS="failed(http=${HTTP_CODE})"
-    echo "Warning: failed to update conversation title (HTTP ${HTTP_CODE}):" >&2
+    TITLE_STATUS="failed(http=${HTTP_CODE:-0},content_type=${CONTENT_TYPE:-none})"
+    echo "Warning: failed to update conversation title (HTTP ${HTTP_CODE:-0}, Content-Type: ${CONTENT_TYPE:-none}):" >&2
     cat /tmp/ws_setup_resp.json >&2 || true
   fi
   rm -f /tmp/ws_setup_resp.json

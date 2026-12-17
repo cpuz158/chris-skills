@@ -141,7 +141,9 @@ def call_conversation_api(method: str, payload: dict) -> Tuple[bool, str]:
     )
     try:
         with urllib.request.urlopen(req, timeout=15) as resp:
-            return resp.status == 200, f"http={resp.status}"
+            ct = (resp.headers.get("Content-Type") or "").strip()
+            ok = resp.status == 200 and ct.lower().startswith("application/json")
+            return ok, f"http={resp.status},content_type={ct or 'none'}"
     except urllib.error.HTTPError as e:
         return False, f"http={e.code}"
     except Exception as e:
