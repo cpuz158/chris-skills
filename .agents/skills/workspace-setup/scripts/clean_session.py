@@ -92,11 +92,13 @@ def call_conversation_api(method: str, payload: dict) -> Tuple[bool, str, Option
         return False, str(e), None
 
 
-def list_live_conversation_ids() -> Optional[Set[str]]:
+def list_live_conversation_ids(project_id: str = "") -> Optional[Set[str]]:
     ids: Set[str] = set()
     page_token = ""
     while True:
-        payload = {"pageSize": 100, "includeArchived": True}
+        payload: dict = {"pageSize": 100, "includeArchived": True}
+        if project_id:
+            payload["projectId"] = project_id
         if page_token:
             payload["pageToken"] = page_token
         ok, _, data = call_conversation_api("ListConversations", payload)
@@ -188,6 +190,7 @@ def main() -> int:
 
     root = Path(args.root).expanduser().resolve()
     current_conv_id = os.environ.get("ANTIGRAVITY_CONVERSATION_ID", "")
+    current_project_id = os.environ.get("ANTIGRAVITY_PROJECT_ID", "")
 
     targets: List[Path] = []
     if args.all:
@@ -199,7 +202,7 @@ def main() -> int:
             )
             return 2
         targets = find_all_session_dirs(root)
-        if not targets:
+        if not targets and not args.delete_conversations:
             print(f"No workspace-setup session folders found under {root}.")
             return 0
     elif args.orphans:
@@ -239,6 +242,7 @@ def main() -> int:
     total_bytes = 0
     cleaned_dirs: List[str] = []
     pruned_parents: List[str] = []
+    convs_to_delete: List[str] = []
     deleted_convs: List[str] = []
     skipped_convs: List[str] = []
 
@@ -247,6 +251,8 @@ def main() -> int:
         conv_id = extract_conv_id(t / "context.md")
         total_files += files
         total_bytes += nbytes
+        if args.delete_conversations and conv_id and conv_id not in convs_to_delete:
+            convs_to_delete.append(conv_id)
 
         if args.dry_run:
             print(f"[DRY-RUN] CLEAN_DIR={t} (files={files}, bytes={nbytes}, conv_id={conv_id or 'unknown'})")
@@ -265,19 +271,33 @@ def main() -> int:
             except OSError:
                 pass
 
-        if args.delete_conversations and conv_id:
-            if current_conv_id and conv_id == current_conv_id:
-                skipped_convs.append(f"{conv_id}:current_protected")
-            else:
-                ok, info, _ = call_conversation_api("DeleteConversation", {"conversationId": conv_id})
-                if ok:
-                    deleted_convs.append(conv_id)
-                else:
-                    skipped_convs.append(f"{conv_id}:failed({info})")
+    # When --all --delete-conversations is set, also include all other conversations
+    # in the current project ($ANTIGRAVITY_PROJECT_ID) so conversations without a
+    # recorded ID in context.md are not left behind.
+    if args.all and args.delete_conversations and current_project_id:
+        proj_ids = list_live_conversation_ids(project_id=current_project_id)
+        if proj_ids is not None:
+            for cid in sorted(proj_ids):
+                if cid not in convs_to_delete:
+                    convs_to_delete.append(cid)
 
     if args.dry_run:
         print(f"[DRY-RUN] TOTAL_DIRS={len(targets)} TOTAL_FILES={total_files} TOTAL_BYTES={total_bytes}")
+        if args.delete_conversations:
+            deletable = [cid for cid in convs_to_delete if not (current_conv_id and cid == current_conv_id)]
+            print(f"[DRY-RUN] CONVS_TO_DELETE={len(deletable)} (current_protected={bool(current_conv_id)})")
         return 0
+
+    if args.delete_conversations:
+        for cid in convs_to_delete:
+            if current_conv_id and cid == current_conv_id:
+                skipped_convs.append(f"{cid}:current_protected")
+            else:
+                ok, info, _ = call_conversation_api("DeleteConversation", {"conversationId": cid})
+                if ok:
+                    deleted_convs.append(cid)
+                else:
+                    skipped_convs.append(f"{cid}:failed({info})")
 
     print(f"CLEANED_COUNT={len(cleaned_dirs)}")
     print(f"CLEANED_DIRS={';'.join(cleaned_dirs)}")
