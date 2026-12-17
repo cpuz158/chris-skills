@@ -4,12 +4,12 @@ Total skills: **2**
 
 | Skill | Description | Size | Side Effects | Examples |
 | :--- | :--- | :--- | :--- | :--- |
-| `pastel-sketch-diagram` | Converts technical documents, notes, market analyses, architectures, workflows, or concepts into publicatio... | 127L (~2931 tok) | `subagent`, `interactive` | 3 files |
-| `workspace-setup` | Initializes a conversation workspace by creating a `yyyy-mm-dd, <주제>` folder in the active workspace root, ... | 62L (~616 tok) | `shell`, `file-write`, `network/api` | 3 files |
+| `pastel-sketch-diagram` | Converts technical documents, notes, market analyses, architectures, workflows, or concepts into publicatio... | 138L (~3298 tok) | `subagent`, `network/api`, `interactive` | 3 files |
+| `workspace-setup` | Initializes and maintains a structured conversation workspace by creating a `YYYY-MM/YYYY-MM-DD, <주제>` fold... | 91L (~1025 tok) | `shell`, `file-write`, `network/api` | 3 files |
 
 ## `pastel-sketch-diagram`
 
-Converts technical documents, notes, market analyses, architectures, workflows, or concepts into publication-ready 16:9 hand-drawn colored-pencil and soft-pastel sketchnote infographics. Analyzes content structure, selects from 10 visual layout archetypes, asks the user to choose between Light and Dark paper grounds when unspecified, composes an open-ended color theme across any hue, harmony, or pigment richness, and generates clean diagrams with crisp icons and legible typography. Use whenever the user asks to draw, visualize, or illustrate a context as a pastel pencil sketch diagram or sketchnote infographic.
+Converts technical documents, notes, market analyses, architectures, workflows, or concepts into publication-ready 16:9 hand-drawn colored-pencil and soft-pastel sketchnote infographics. Analyzes content structure, selects from 10 visual layout archetypes, asks the user to choose Light vs. Dark paper grounds and label language (Korean, English, or Mixed Korean & English) when unspecified, composes an open-ended color theme across any hue, harmony, or pigment richness, and generates clean diagrams with crisp icons and legible typography. Use whenever the user asks to draw, visualize, or illustrate a context as a pastel pencil sketch diagram or sketchnote infographic.
 
 ![pastel-sketch-diagram overview](media/pastel-sketch-diagram/overview.jpg)
 
@@ -37,7 +37,7 @@ Converts technical documents, notes, market analyses, architectures, workflows, 
 
 ## `workspace-setup`
 
-Initializes a conversation workspace by creating a `yyyy-mm-dd, <주제>` folder in the active workspace root, renaming the conversation session title to match `yyyy-mm-dd, <주제>`, and creating and continuously updating a `context.md` file inside that folder to preserve conversation context. Use when explicitly invoked (e.g. `/workspace-setup`), when required by workspace rules, or when starting a structured session that needs a dated folder and `context.md`.
+Initializes and maintains a structured conversation workspace by creating a `YYYY-MM/YYYY-MM-DD, <주제>` folder in the active workspace root, renaming the conversation session title to `YY-MM-DD, <주제>`, maintaining a structured `context.md` (with TL;DR summary and tags), and merging similar sessions into the latest-dated session upon request. Use when explicitly invoked (e.g. `/workspace-setup`), when required by workspace rules, or when merging/organizing past sessions.
 
 ![workspace-setup overview](media/workspace-setup/overview.jpg)
 
@@ -50,14 +50,19 @@ Initializes a conversation workspace by creating a `yyyy-mm-dd, <주제>` folder
 
 ```
 
-- **output** (`output-context.md`, 0.6 KB)
+- **output** (`output-context.md`, 0.8 KB)
 
 ```text
 # 2026-12-14, 블로그 글 초안 정리
 
 - **생성 일시**: 2026-12-14 00:40:05 +0900
 - **주제**: 블로그 글 초안 정리
+- **태그**: #blog #writing
 - **대화 ID**: `unknown`
+
+## 핵심 요약 (TL;DR)
+
+- (이 대화의 결론과 핵심 답변을 1~3줄로 요약합니다.)
 
 ## 목표 (Goal)
 
@@ -81,12 +86,13 @@ Initializes a conversation workspace by creating a `yyyy-mm-dd, <주제>` folder
 
 ```
 
-- **output** (`output-stdout.txt`, 0.2 KB)
+- **output** (`output-stdout.txt`, 0.3 KB)
 
 ```text
 SESSION_NAME=2026-12-14, 블로그 글 초안 정리
-SESSION_DIR=<workspace>/2026-12-14, 블로그 글 초안 정리
-CONTEXT_FILE=<workspace>/2026-12-14, 블로그 글 초안 정리/context.md (created)
+TITLE_NAME=26-12-14, 블로그 글 초안 정리
+SESSION_DIR=<workspace>/2026-12/2026-12-14, 블로그 글 초안 정리
+CONTEXT_FILE=<workspace>/2026-12/2026-12-14, 블로그 글 초안 정리/context.md (created)
 TITLE_UPDATED=skipped(missing_env)
 
 ```

@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Usage: init_session.sh "<topic>" [--date YYYY-MM-DD] [--root /path/to/workspace]
+# Usage: init_session.sh "<topic>" [--date YYYY-MM-DD] [--root /path/to/workspace] [--tags "tag1,tag2"]
 
 TOPIC=""
 DATE_STR="$(date +%Y-%m-%d)"
 ROOT_DIR="$(pwd)"
+TAGS_RAW=""
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -17,8 +18,12 @@ while [[ $# -gt 0 ]]; do
       ROOT_DIR="$2"
       shift 2
       ;;
+    --tags)
+      TAGS_RAW="$2"
+      shift 2
+      ;;
     -h|--help)
-      echo "Usage: $0 \"<topic>\" [--date YYYY-MM-DD] [--root <dir>]"
+      echo "Usage: $0 \"<topic>\" [--date YYYY-MM-DD] [--root <dir>] [--tags \"tag1,tag2\"]"
       exit 0
       ;;
     *)
@@ -34,7 +39,12 @@ done
 
 if [[ -z "$TOPIC" ]]; then
   echo "Error: topic is required." >&2
-  echo "Usage: $0 \"<topic>\" [--date YYYY-MM-DD] [--root <dir>]" >&2
+  echo "Usage: $0 \"<topic>\" [--date YYYY-MM-DD] [--root <dir>] [--tags \"tag1,tag2\"]" >&2
+  exit 1
+fi
+
+if [[ ! "$DATE_STR" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
+  echo "Error: --date must be in YYYY-MM-DD format (got: ${DATE_STR})." >&2
   exit 1
 fi
 
@@ -47,8 +57,27 @@ s = re.sub(r"\s+", " ", s).strip(" .-")
 print(s or "untitled")
 ' "$TOPIC")"
 
+# Format tags as space-separated #hashtags
+TAGS_FORMATTED="$(python3 -c '
+import re, sys
+raw = sys.argv[1].strip()
+if not raw:
+    print("")
+    raise SystemExit(0)
+parts = [p.strip().lstrip("#") for p in re.split(r"[\s,]+", raw) if p.strip().lstrip("#")]
+seen = []
+for p in parts:
+    low = p.lower()
+    if low not in seen:
+        seen.append(low)
+print(" ".join(f"#{t}" for t in seen))
+' "$TAGS_RAW")"
+
+MONTH_STR="${DATE_STR:0:7}"
+SHORT_DATE="${DATE_STR:2}"
 SESSION_NAME="${DATE_STR}, ${SAFE_TOPIC}"
-SESSION_DIR="${ROOT_DIR}/${SESSION_NAME}"
+TITLE_NAME="${SHORT_DATE}, ${SAFE_TOPIC}"
+SESSION_DIR="${ROOT_DIR}/${MONTH_STR}/${SESSION_NAME}"
 CONTEXT_FILE="${SESSION_DIR}/context.md"
 NOW_ISO="$(date +"%Y-%m-%d %H:%M:%S %z")"
 CONV_ID="${ANTIGRAVITY_CONVERSATION_ID:-}"
@@ -56,12 +85,18 @@ CONV_ID="${ANTIGRAVITY_CONVERSATION_ID:-}"
 mkdir -p "$SESSION_DIR"
 
 if [[ ! -f "$CONTEXT_FILE" ]]; then
+  TAGS_LINE="${TAGS_FORMATTED:-(예: #주제 #키워드)}"
   cat > "$CONTEXT_FILE" <<EOF
 # ${SESSION_NAME}
 
 - **생성 일시**: ${NOW_ISO}
 - **주제**: ${SAFE_TOPIC}
+- **태그**: ${TAGS_LINE}
 - **대화 ID**: \`${CONV_ID:-unknown}\`
+
+## 핵심 요약 (TL;DR)
+
+- (이 대화의 결론과 핵심 답변을 1~3줄로 요약합니다.)
 
 ## 목표 (Goal)
 
@@ -96,7 +131,7 @@ print(json.dumps({
     "conversationId": sys.argv[1],
     "annotations": {"title": sys.argv[2]}
 }, ensure_ascii=False))
-' "$CONV_ID" "$SESSION_NAME")"
+' "$CONV_ID" "$TITLE_NAME")"
 
   HTTP_CODE="$(curl -sS -o /tmp/ws_setup_resp.json -w "%{http_code}" -X POST \
     "http://${ANTIGRAVITY_LS_ADDRESS}/product.v1.ConversationService/UpdateConversation" \
@@ -118,6 +153,7 @@ else
 fi
 
 echo "SESSION_NAME=${SESSION_NAME}"
+echo "TITLE_NAME=${TITLE_NAME}"
 echo "SESSION_DIR=${SESSION_DIR}"
 echo "CONTEXT_FILE=${CONTEXT_FILE} (${CONTEXT_STATUS})"
 echo "TITLE_UPDATED=${TITLE_STATUS}"
