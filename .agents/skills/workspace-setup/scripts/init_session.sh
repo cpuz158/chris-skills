@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Usage: init_session.sh "<topic>" [--category "<major-topic>"] [--date YYYY-MM-DD] [--date-format <preset>] [--root /path/to/workspace] [--tags "tag1,tag2"]
+# Usage: init_session.sh "<topic>" [--title-only] [--category "<major-topic>"] [--date YYYY-MM-DD] [--date-format <preset>] [--root /path/to/workspace] [--tags "tag1,tag2"]
 
 TOPIC=""
 CATEGORY=""
@@ -9,6 +9,7 @@ DATE_STR="$(date +%Y-%m-%d)"
 DATE_FORMAT="yy-mm-dd"
 ROOT_DIR="$(pwd)"
 TAGS_RAW=""
+TITLE_ONLY=false
 
 print_presets() {
   cat <<'EOF'
@@ -25,6 +26,10 @@ EOF
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    --title-only)
+      TITLE_ONLY=true
+      shift
+      ;;
     --category|--group)
       CATEGORY="$2"
       shift 2
@@ -50,7 +55,7 @@ while [[ $# -gt 0 ]]; do
       shift 2
       ;;
     -h|--help)
-      echo "Usage: $0 \"<topic>\" [--category \"<major-topic>\"] [--date YYYY-MM-DD] [--date-format <preset>] [--root <dir>] [--tags \"tag1,tag2\"]"
+      echo "Usage: $0 \"<topic>\" [--title-only] [--category \"<major-topic>\"] [--date YYYY-MM-DD] [--date-format <preset>] [--root <dir>] [--tags \"tag1,tag2\"]"
       echo ""
       print_presets
       exit 0
@@ -143,16 +148,17 @@ CONTEXT_FILE="${SESSION_DIR}/context.md"
 NOW_ISO="$(date +"%Y-%m-%d %H:%M:%S %z")"
 CONV_ID="${ANTIGRAVITY_CONVERSATION_ID:-}"
 
-mkdir -p "$SESSION_DIR"
+if [[ "$TITLE_ONLY" == "false" ]]; then
+  mkdir -p "$SESSION_DIR"
 
-if [[ ! -f "$CONTEXT_FILE" ]]; then
-  TAGS_LINE="${TAGS_FORMATTED:-(예: #주제 #키워드)}"
-  CATEGORY_META=""
-  if [[ -n "$SAFE_CATEGORY" ]]; then
-    CATEGORY_META="- **대주제**: ${SAFE_CATEGORY}
+  if [[ ! -f "$CONTEXT_FILE" ]]; then
+    TAGS_LINE="${TAGS_FORMATTED:-(예: #주제 #키워드)}"
+    CATEGORY_META=""
+    if [[ -n "$SAFE_CATEGORY" ]]; then
+      CATEGORY_META="- **대주제**: ${SAFE_CATEGORY}
 "
-  fi
-  cat > "$CONTEXT_FILE" <<EOF
+    fi
+    cat > "$CONTEXT_FILE" <<EOF
 # ${SESSION_NAME}
 
 - **생성 일시**: ${NOW_ISO}
@@ -184,9 +190,12 @@ ${CATEGORY_META}- **주제**: ${SAFE_TOPIC}
 
 - (남은 작업이나 후속 확인 사항을 기록합니다.)
 EOF
-  CONTEXT_STATUS="created"
+    CONTEXT_STATUS="created"
+  else
+    CONTEXT_STATUS="exists"
+  fi
 else
-  CONTEXT_STATUS="exists"
+  CONTEXT_STATUS="skipped(title-only)"
 fi
 
 TITLE_STATUS="skipped"
@@ -221,11 +230,19 @@ else
 fi
 
 echo "SESSION_NAME=${SESSION_NAME}"
+if [[ "$TITLE_ONLY" == "true" ]]; then
+  echo "MODE=title-only"
+fi
 if [[ -n "$SAFE_CATEGORY" ]]; then
   echo "CATEGORY=${SAFE_CATEGORY}"
 fi
 echo "DATE_FORMAT=${DATE_FORMAT,,}"
 echo "TITLE_NAME=${TITLE_NAME}"
-echo "SESSION_DIR=${SESSION_DIR}"
-echo "CONTEXT_FILE=${CONTEXT_FILE} (${CONTEXT_STATUS})"
+if [[ "$TITLE_ONLY" == "true" ]]; then
+  echo "SESSION_DIR=skipped(title-only)"
+  echo "CONTEXT_FILE=skipped(title-only)"
+else
+  echo "SESSION_DIR=${SESSION_DIR}"
+  echo "CONTEXT_FILE=${CONTEXT_FILE} (${CONTEXT_STATUS})"
+fi
 echo "TITLE_UPDATED=${TITLE_STATUS}"

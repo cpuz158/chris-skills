@@ -79,8 +79,12 @@ bash ~/.gemini/config/skills/workspace-setup/scripts/init_session.sh "<주제>" 
 
 # 대주제 폴더 + 날짜 프리셋 지정
 bash ~/.gemini/config/skills/workspace-setup/scripts/init_session.sh "<주제>" --category "<대주제>" --date-format yymmdd --tags "gcp,iam"
+
+# 폴더·context.md 없이 대화 제목만 변경 (설정 점검 등 메타 작업)
+bash ~/.gemini/config/skills/workspace-setup/scripts/init_session.sh "<주제>" --title-only
 ```
 
+- `--title-only`: 세션 폴더와 `context.md`를 만들지 않고 현재 대화 제목만 `<날짜>, <주제>`로 바꿉니다.
 - `--category "<대주제>"` (별칭 `--group`): `<대주제>/<날짜>, <주제>/` 경로에 폴더를 만듭니다.
 - `--date-format <프리셋>`: 위 표의 날짜 형식을 고릅니다.
 - `--list-date-formats`: 지원하는 날짜 프리셋 목록을 출력합니다.

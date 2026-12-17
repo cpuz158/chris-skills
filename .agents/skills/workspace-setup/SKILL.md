@@ -13,7 +13,7 @@ description: >-
 
 # Workspace Setup
 
-이 스킬은 현재 활성화된 워크스페이스 루트에 월별 작업 폴더(`YYYY-MM/YYYY-MM-DD, <주제>`), 짧은 대화 세션 제목(`YY-MM-DD, <주제>`), 컨텍스트 마크다운 파일(`context.md`)을 일관되게 구성·유지하며, 요청 시 비슷한 세션을 최신 날짜 세션으로 병합(merge)합니다.
+이 스킬은 현재 활성화된 워크스페이스 루트에 월별 작업 폴더(`YYYY-MM/YY-MM-DD, <주제>`), 짧은 대화 세션 제목(`YY-MM-DD, <주제>`), 컨텍스트 마크다운 파일(`context.md`)을 일관되게 구성·유지하며, 요청 시 비슷한 세션을 최신 날짜 세션으로 병합(merge)하거나 청소(clean)합니다.
 
 ## 1. 세션 이름 및 경로 규칙
 
@@ -49,9 +49,13 @@ bash <스킬_폴더_경로>/scripts/init_session.sh "<주제>" --tags "태그1,�
 
 # 대주제 + 날짜 프리셋 지정
 bash <스킬_폴더_경로>/scripts/init_session.sh "<주제>" --category "<대주제>" --date-format yymmdd --tags "태그1,태그2"
+
+# 폴더·context.md 없이 대화 제목만 변경 (설정 점검 등 메타 작업용)
+bash <스킬_폴더_경로>/scripts/init_session.sh "<주제>" --title-only
 ```
 
 선택 옵션:
+- `--title-only`: 세션 폴더와 `context.md`는 생성하지 않고, 현재 대화 제목(`ConversationService/UpdateConversation`)만 `<날짜>, <주제>`(기본 `yy-mm-dd`)로 변경합니다. 설정 점검이나 간단한 메타 작업처럼 로컬 폴더를 남길 필요가 없을 때 사용합니다.
 - `--category "<대주제>"` (별칭 `--group`): 대주제 하위 폴더 `<대주제>/<날짜>, <주제>/`로 생성하고 `context.md`에 `대주제` 메타데이터를 기록
 - `--date-format <프리셋>`: 날짜 형식 프리셋 지정 (`yy-mm-dd`, `yyyy-mm-dd`, `yymmdd`, `yyyymmdd`, `mm-dd`, `yy.mm.dd`, `yyyy.mm.dd` / 기본값: `yy-mm-dd`)
 - `--list-date-formats`: 사용 가능한 날짜 프리셋 목록 출력
@@ -79,7 +83,7 @@ bash <스킬_폴더_경로>/scripts/init_session.sh "<주제>" --category "<대�
 - **관련 파일 (Files & Artifacts)**: 생성/수정한 파일 경로 목록
 - **다음 단계 (Next Steps)**: 남아 있는 작업이나 후속 확인 사항
 
-대화의 핵심 산출물이나 메모도 별도 지시가 없다면 해당 `YYYY-MM/YYYY-MM-DD, <주제>/` 폴더 아래에 정리합니다.
+대화의 핵심 산출물이나 메모도 별도 지시가 없다면 해당 `YYYY-MM/YY-MM-DD, <주제>/` (또는 `<대주제>/YY-MM-DD, <주제>/`) 폴더 아래에 정리합니다.
 
 ## 4. 유사 세션 병합 (Merge)
 
@@ -139,6 +143,6 @@ bash <스킬_폴더_경로>/scripts/init_session.sh "<주제>" --category "<대�
 ## 6. 검증
 
 초기화 직후 다음을 확인합니다:
-1. `YYYY-MM/YYYY-MM-DD, <주제>` 폴더가 생성되었는지 확인
-2. 폴더 안에 `context.md`가 생성되었는지 확인 (`태그`, `핵심 요약 (TL;DR)` 포함)
+1. `YYYY-MM/YY-MM-DD, <주제>` (또는 `<대주제>/YY-MM-DD, <주제>`) 폴더가 생성되었는지 확인 (`--title-only`인 경우 미생성이 정상)
+2. 폴더 안에 `context.md`가 생성되었는지 확인 (`태그`, `핵심 요약 (TL;DR)` 포함; `--title-only`인 경우 생략)
 3. 스크립트 출력에서 대화 세션 제목 변경(`TITLE_UPDATED=ok`, `YY-MM-DD, <주제>`)이 성공했는지 확인
