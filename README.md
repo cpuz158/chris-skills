@@ -4,10 +4,10 @@ Antigravity에서 반복 작업을 자동화하고 문서나 아이디어를 시
 
 ## 포함된 스킬 한눈에 보기
 
-| 스킬 이름 | 한 줄 소개 | 상세 설명 | 스킬 지침 |
-| :--- | :--- | :--- | :--- |
-| `workspace-setup` | 새 대화를 시작할 때마다 월별·대주제 폴더, `context.md`(TL;DR·태그), 날짜 프리셋 제목, 유사 세션 병합을 자동으로 관리합니다. | [README.md](./.agents/skills/workspace-setup/README.md) | [SKILL.md](./.agents/skills/workspace-setup/SKILL.md) |
-| `pastel-sketch-diagram` | 긴 글과 구조를 10가지 레이아웃과 자유 색상 테마의 16:9 손그림 인포그래픽으로 그려 줍니다. | [README.md](./.agents/skills/pastel-sketch-diagram/README.md) | [SKILL.md](./.agents/skills/pastel-sketch-diagram/SKILL.md) |
+| 스킬 이름 | 한 줄 소개 | 상세 설명 | 스킬 지침 | 예시 |
+| :--- | :--- | :--- | :--- | :--- |
+| `workspace-setup` | 새 대화를 시작할 때마다 월별·대주제 폴더, `context.md`(TL;DR·태그), 날짜 프리셋 제목, 유사 세션 병합을 자동으로 관리합니다. | [README.md](./.agents/skills/workspace-setup/README.md) | [SKILL.md](./.agents/skills/workspace-setup/SKILL.md) | [examples/](./.agents/skills/workspace-setup/examples/) |
+| `pastel-sketch-diagram` | 긴 글과 구조를 10가지 레이아웃과 자유 색상 테마의 16:9 손그림 인포그래픽으로 그려 줍니다. | [README.md](./.agents/skills/pastel-sketch-diagram/README.md) | [SKILL.md](./.agents/skills/pastel-sketch-diagram/SKILL.md) | [examples/](./.agents/skills/pastel-sketch-diagram/examples/) |
 
 ## 사용 및 관리 방법
 
