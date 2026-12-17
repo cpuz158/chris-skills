@@ -11,7 +11,7 @@ AI와 대화가 쌓이면 어떤 작업을 어느 폴더에 저장했는지 찾�
 ## 무엇을 해 주나요
 
 ### 1. 세션 초기화
-1. 현재 워크스페이스 아래에 `YYYY-MM/YYYY-MM-DD, <주제>` 폴더를 만듭니다. 파일 이름에 쓸 수 없는 특수문자(`/`, `\`, `:`, `*`, `?`, `"`, `<`, `>`, `|`)는 `-`로 바꿉니다.
+1. 현재 워크스페이스 아래에 `YYYY-MM/YYYY-MM-DD, <주제>` 폴더를 만듭니다. 세션 시작 시 **대주제(`--category`)**를 지정하면 `<대주제>/YY-MM-DD, <주제>` 형태로 대주제 폴더 아래에 나눠 저장합니다. 파일 이름에 쓸 수 없는 특수문자(`/`, `\`, `:`, `*`, `?`, `"`, `<`, `>`, `|`)는 `-`로 바꿉니다.
 2. 만든 폴더 안에 `context.md` 파일을 생성합니다. 메타데이터(`태그`, `대화 ID`)와 함께 **핵심 요약 (TL;DR)**, 목표, 결정 사항, 진행 로그, 관련 파일, 다음 단계를 누적 기록합니다.
 3. Antigravity 로컬 API(`ConversationService/UpdateConversation`)를 호출해 현재 대화 세션 제목을 사이드바에서 덜 잘리는 `YY-MM-DD, <주제>` 형식으로 설정합니다.
 
@@ -33,6 +33,12 @@ AI와 대화가 쌓이면 어떤 작업을 어느 폴더에 저장했는지 찾�
 /workspace-setup 오늘 블로그 글 초안 정리하자
 ```
 
+대주제 폴더로 나눠서 저장하고 싶을 때:
+
+```text
+/workspace-setup 대주제는 GCP로 하고 Gemini API IAM 권한 정리하자
+```
+
 비슷한 세션들을 묶고 싶을 때:
 
 ```text
@@ -48,9 +54,14 @@ AI와 대화가 쌓이면 어떤 작업을 어느 폴더에 저장했는지 찾�
 세션 초기화([scripts/init_session.sh](./scripts/init_session.sh)):
 
 ```bash
+# 기본 (월별 폴더)
 bash ~/.gemini/config/skills/workspace-setup/scripts/init_session.sh "<주제>" --tags "blog,writing"
+
+# 대주제 폴더 지정 (<대주제>/YY-MM-DD, <주제>/)
+bash ~/.gemini/config/skills/workspace-setup/scripts/init_session.sh "<주제>" --category "<대주제>" --tags "gcp,iam"
 ```
 
+- `--category "<대주제>"` (별칭 `--group`): `<대주제>/YY-MM-DD, <주제>/` 구조로 생성합니다.
 - `--date YYYY-MM-DD`: 오늘 날짜 대신 원하는 날짜를 직접 지정합니다.
 - `--root <경로>`: 현재 위치 대신 폴더를 만들 기준 디렉터리를 지정합니다.
 - `--tags "태그1,태그2"`: `context.md` 상단에 넣을 `#태그`를 지정합니다.
@@ -72,8 +83,14 @@ python3 ~/.gemini/config/skills/workspace-setup/scripts/merge_sessions.py \
 "블로그 글 초안 정리" 주제로 실행하면 워크스페이스 아래에 다음 구조가 생깁니다.
 
 ```text
+# 기본 (월별)
 2026-12/
 └── 2026-12-14, 블로그 글 초안 정리/
+    └── context.md
+
+# 대주제 지정 시 (--category "GCP")
+GCP/
+└── 26-12-14, Gemini API IAM 권한/
     └── context.md
 ```
 

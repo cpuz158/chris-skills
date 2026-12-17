@@ -1,15 +1,20 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Usage: init_session.sh "<topic>" [--date YYYY-MM-DD] [--root /path/to/workspace] [--tags "tag1,tag2"]
+# Usage: init_session.sh "<topic>" [--category "<major-topic>"] [--date YYYY-MM-DD] [--root /path/to/workspace] [--tags "tag1,tag2"]
 
 TOPIC=""
+CATEGORY=""
 DATE_STR="$(date +%Y-%m-%d)"
 ROOT_DIR="$(pwd)"
 TAGS_RAW=""
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    --category|--group)
+      CATEGORY="$2"
+      shift 2
+      ;;
     --date)
       DATE_STR="$2"
       shift 2
@@ -23,7 +28,7 @@ while [[ $# -gt 0 ]]; do
       shift 2
       ;;
     -h|--help)
-      echo "Usage: $0 \"<topic>\" [--date YYYY-MM-DD] [--root <dir>] [--tags \"tag1,tag2\"]"
+      echo "Usage: $0 \"<topic>\" [--category \"<major-topic>\"] [--date YYYY-MM-DD] [--root <dir>] [--tags \"tag1,tag2\"]"
       exit 0
       ;;
     *)
@@ -39,7 +44,7 @@ done
 
 if [[ -z "$TOPIC" ]]; then
   echo "Error: topic is required." >&2
-  echo "Usage: $0 \"<topic>\" [--date YYYY-MM-DD] [--root <dir>] [--tags \"tag1,tag2\"]" >&2
+  echo "Usage: $0 \"<topic>\" [--category \"<major-topic>\"] [--date YYYY-MM-DD] [--root <dir>] [--tags \"tag1,tag2\"]" >&2
   exit 1
 fi
 
@@ -48,14 +53,21 @@ if [[ ! "$DATE_STR" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
   exit 1
 fi
 
-# Sanitize topic for safe filesystem folder name (replace unsafe chars with '-', trim spaces)
-SAFE_TOPIC="$(python3 -c '
+sanitize_name() {
+  python3 -c '
 import re, sys
 s = sys.argv[1].strip()
 s = re.sub(r"[\\/:*?\"<>|]+", "-", s)
 s = re.sub(r"\s+", " ", s).strip(" .-")
 print(s or "untitled")
-' "$TOPIC")"
+' "$1"
+}
+
+SAFE_TOPIC="$(sanitize_name "$TOPIC")"
+SAFE_CATEGORY=""
+if [[ -n "$CATEGORY" ]]; then
+  SAFE_CATEGORY="$(sanitize_name "$CATEGORY")"
+fi
 
 # Format tags as space-separated #hashtags
 TAGS_FORMATTED="$(python3 -c '
@@ -75,9 +87,16 @@ print(" ".join(f"#{t}" for t in seen))
 
 MONTH_STR="${DATE_STR:0:7}"
 SHORT_DATE="${DATE_STR:2}"
-SESSION_NAME="${DATE_STR}, ${SAFE_TOPIC}"
 TITLE_NAME="${SHORT_DATE}, ${SAFE_TOPIC}"
-SESSION_DIR="${ROOT_DIR}/${MONTH_STR}/${SESSION_NAME}"
+
+if [[ -n "$SAFE_CATEGORY" ]]; then
+  SESSION_NAME="${SHORT_DATE}, ${SAFE_TOPIC}"
+  SESSION_DIR="${ROOT_DIR}/${SAFE_CATEGORY}/${SESSION_NAME}"
+else
+  SESSION_NAME="${DATE_STR}, ${SAFE_TOPIC}"
+  SESSION_DIR="${ROOT_DIR}/${MONTH_STR}/${SESSION_NAME}"
+fi
+
 CONTEXT_FILE="${SESSION_DIR}/context.md"
 NOW_ISO="$(date +"%Y-%m-%d %H:%M:%S %z")"
 CONV_ID="${ANTIGRAVITY_CONVERSATION_ID:-}"
@@ -86,11 +105,16 @@ mkdir -p "$SESSION_DIR"
 
 if [[ ! -f "$CONTEXT_FILE" ]]; then
   TAGS_LINE="${TAGS_FORMATTED:-(예: #주제 #키워드)}"
+  CATEGORY_META=""
+  if [[ -n "$SAFE_CATEGORY" ]]; then
+    CATEGORY_META="- **대주제**: ${SAFE_CATEGORY}
+"
+  fi
   cat > "$CONTEXT_FILE" <<EOF
 # ${SESSION_NAME}
 
 - **생성 일시**: ${NOW_ISO}
-- **주제**: ${SAFE_TOPIC}
+${CATEGORY_META}- **주제**: ${SAFE_TOPIC}
 - **태그**: ${TAGS_LINE}
 - **대화 ID**: \`${CONV_ID:-unknown}\`
 
@@ -153,6 +177,9 @@ else
 fi
 
 echo "SESSION_NAME=${SESSION_NAME}"
+if [[ -n "$SAFE_CATEGORY" ]]; then
+  echo "CATEGORY=${SAFE_CATEGORY}"
+fi
 echo "TITLE_NAME=${TITLE_NAME}"
 echo "SESSION_DIR=${SESSION_DIR}"
 echo "CONTEXT_FILE=${CONTEXT_FILE} (${CONTEXT_STATUS})"

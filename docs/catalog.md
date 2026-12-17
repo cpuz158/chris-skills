@@ -5,7 +5,7 @@ Total skills: **2**
 | Skill | Description | Size | Side Effects | Examples |
 | :--- | :--- | :--- | :--- | :--- |
 | `pastel-sketch-diagram` | Converts technical documents, notes, market analyses, architectures, workflows, or concepts into publicatio... | 138L (~3298 tok) | `subagent`, `network/api`, `interactive` | 3 files |
-| `workspace-setup` | Initializes and maintains a structured conversation workspace by creating a `YYYY-MM/YYYY-MM-DD, <주제>` fold... | 91L (~1025 tok) | `shell`, `file-write`, `network/api` | 3 files |
+| `workspace-setup` | Initializes and maintains a structured conversation workspace by creating a `YYYY-MM/YYYY-MM-DD, <주제>` fold... | 100L (~1189 tok) | `shell`, `file-write`, `network/api` | 3 files |
 
 ## `pastel-sketch-diagram`
 
@@ -37,7 +37,7 @@ Converts technical documents, notes, market analyses, architectures, workflows, 
 
 ## `workspace-setup`
 
-Initializes and maintains a structured conversation workspace by creating a `YYYY-MM/YYYY-MM-DD, <주제>` folder in the active workspace root, renaming the conversation session title to `YY-MM-DD, <주제>`, maintaining a structured `context.md` (with TL;DR summary and tags), and merging similar sessions into the latest-dated session upon request. Use when explicitly invoked (e.g. `/workspace-setup`), when required by workspace rules, or when merging/organizing past sessions.
+Initializes and maintains a structured conversation workspace by creating a `YYYY-MM/YYYY-MM-DD, <주제>` folder (or `<대주제>/YY-MM-DD, <주제>` when a major topic/category is specified) in the active workspace root, renaming the conversation session title to `YY-MM-DD, <주제>`, maintaining a structured `context.md` (with TL;DR summary and tags), and merging similar sessions into the latest-dated session upon request. Use when explicitly invoked (e.g. `/workspace-setup`), when required by workspace rules, or when merging/organizing past sessions.
 
 ![workspace-setup overview](media/workspace-setup/overview.jpg)
 

@@ -21,17 +21,31 @@ from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-FOLDER_RE = re.compile(r"^(\d{4}-\d{2}-\d{2}),\s*(.+)$")
+FOLDER_RE = re.compile(r"^((?:\d{4}|\d{2})-\d{2}-\d{2}),\s*(.+)$")
 CONV_ID_RE = re.compile(r"^\s*-\s*\*\*대화 ID\*\*:\s*`([^`]+)`", re.MULTILINE)
 TAGS_RE = re.compile(r"^\s*-\s*\*\*태그\*\*:\s*(.+)$", re.MULTILINE)
 CREATED_RE = re.compile(r"^\s*-\s*\*\*생성 일시\*\*:\s*(.+)$", re.MULTILINE)
+CATEGORY_RE = re.compile(r"^\s*-\s*\*\*대주제\*\*:\s*(.+)$", re.MULTILINE)
 
 
-def parse_folder_meta(path: Path) -> Tuple[str, str]:
+def normalize_date(date_str: str) -> str:
+    return f"20{date_str}" if len(date_str) == 8 else date_str
+
+
+def parse_folder_meta(path: Path) -> Tuple[str, str, str]:
+    """Return (raw_date, normalized_YYYY_MM_DD, topic)."""
     m = FOLDER_RE.match(path.name)
     if not m:
-        raise ValueError(f"Session folder name must match 'YYYY-MM-DD, <topic>': {path}")
-    return m.group(1), m.group(2).strip()
+        raise ValueError(
+            f"Session folder name must match 'YYYY-MM-DD, <topic>' or 'YY-MM-DD, <topic>': {path}"
+        )
+    raw_date = m.group(1)
+    return raw_date, normalize_date(raw_date), m.group(2).strip()
+
+
+def extract_category(text: str) -> str:
+    m = CATEGORY_RE.search(text)
+    return m.group(1).strip() if m else ""
 
 
 def extract_conv_id(text: str) -> str:
@@ -201,12 +215,12 @@ def main() -> int:
         if target_dir not in seen_resolved:
             dirs.append(target_dir)
     else:
-        # Sort by (YYYY-MM-DD, created_time or mtime, name) and pick the latest
+        # Sort by (normalized YYYY-MM-DD, mtime, name) and pick the latest
         def sort_key(p: Path) -> Tuple[str, float, str]:
-            date_str, _ = parse_folder_meta(p)
+            _, norm_date, _ = parse_folder_meta(p)
             ctx = p / "context.md"
             mtime = ctx.stat().st_mtime if ctx.exists() else p.stat().st_mtime
-            return (date_str, mtime, p.name)
+            return (norm_date, mtime, p.name)
 
         target_dir = sorted(dirs, key=sort_key)[-1]
 
@@ -216,18 +230,19 @@ def main() -> int:
         return 1
 
     # Sort sources chronologically
-    source_dirs.sort(key=lambda p: (parse_folder_meta(p)[0], p.name))
+    source_dirs.sort(key=lambda p: (parse_folder_meta(p)[1], p.name))
 
-    target_date, target_topic = parse_folder_meta(target_dir)
+    target_raw_date, target_norm_date, target_topic = parse_folder_meta(target_dir)
     target_ctx_path = target_dir / "context.md"
     target_text = target_ctx_path.read_text(encoding="utf-8") if target_ctx_path.exists() else ""
     target_conv_id = extract_conv_id(target_text)
+    target_category = extract_category(target_text)
     target_created = extract_created(target_text) or datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S %z")
     target_sections = parse_sections(target_text)
 
     source_infos = []
     for sd in source_dirs:
-        sdate, stopic = parse_folder_meta(sd)
+        _, sdate, stopic = parse_folder_meta(sd)
         sctx_path = sd / "context.md"
         stext = sctx_path.read_text(encoding="utf-8") if sctx_path.exists() else ""
         source_infos.append(
@@ -243,8 +258,8 @@ def main() -> int:
         )
 
     final_topic = sanitize_topic(args.topic) if args.topic else target_topic
-    final_session_name = f"{target_date}, {final_topic}"
-    final_title_name = f"{target_date[2:]}, {final_topic}"
+    final_session_name = f"{target_raw_date}, {final_topic}"
+    final_title_name = f"{target_norm_date[2:]}, {final_topic}"
     final_dir = target_dir.parent / final_session_name
 
     if args.dry_run:
@@ -315,11 +330,15 @@ def main() -> int:
         f"# {final_session_name}",
         "",
         f"- **생성 일시**: {target_created}",
+    ]
+    if target_category:
+        lines.append(f"- **대주제**: {target_category}")
+    lines.extend([
         f"- **주제**: {final_topic}",
         f"- **태그**: {merged_tags_str}",
         f"- **대화 ID**: `{target_conv_id or 'unknown'}`",
         "",
-    ]
+    ])
     for sec in section_order:
         lines.extend([f"## {sec}", "", merged_sections[sec], ""])
     lines.extend(["## 병합된 세션 (Merged Sessions)", "", merged_history, ""])
