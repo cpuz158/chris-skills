@@ -5,7 +5,7 @@ Total skills: **2**
 | Skill | Description | Size | Side Effects | Examples |
 | :--- | :--- | :--- | :--- | :--- |
 | `pastel-sketch-diagram` | Converts technical documents, notes, market analyses, architectures, workflows, or concepts into publicatio... | 138L (~3298 tok) | `subagent`, `network/api`, `interactive` | 3 files |
-| `workspace-setup` | Initializes and maintains a structured conversation workspace by creating a `YYYY-MM/<날짜>, <주제>` folder (or... | 133L (~1634 tok) | `shell`, `file-write`, `network/api` | 3 files |
+| `workspace-setup` | Initializes and maintains a structured conversation workspace by creating a `YYYY-MM/<날짜>, <주제>` folder (or... | 141L (~1798 tok) | `shell`, `file-write`, `network/api` | 3 files |
 
 ## `pastel-sketch-diagram`
 

@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
 """Clean (permanently delete) workspace-setup session folder(s) and all their data.
 
-Designed so that after running `clean`, the user only needs to delete the
-conversation session in the Antigravity UI to leave zero trace behind.
+Supports:
+- --current : clean the active conversation's session folder
+- <paths>   : clean specific session folder(s)
+- --all     : clean ALL workspace-setup session folders under --root
+              (requires --confirm-all unless --dry-run is set)
+- --orphans : clean session folders whose conversation ID no longer exists in
+              Antigravity (left behind after deleting conversations in the UI)
 """
 
 from __future__ import annotations
@@ -16,7 +21,7 @@ import sys
 import urllib.error
 import urllib.request
 from pathlib import Path
-from typing import List, Tuple
+from typing import List, Optional, Set, Tuple
 
 CONV_ID_RE = re.compile(r"^\s*-\s*\*\*대화 ID\*\*:\s*`([^`]+)`", re.MULTILINE)
 
@@ -45,26 +50,29 @@ def dir_stats(path: Path) -> Tuple[int, int]:
     return file_count, total_bytes
 
 
-def find_by_conv_id(root: Path, conv_id: str) -> List[Path]:
+def find_all_session_dirs(root: Path) -> List[Path]:
     matches: List[Path] = []
     for depth_glob in ("*/context.md", "*/*/context.md"):
         for ctx in sorted(root.glob(depth_glob)):
-            if extract_conv_id(ctx) == conv_id:
-                parent = ctx.parent.resolve()
-                if parent not in matches:
-                    matches.append(parent)
+            parent = ctx.parent.resolve()
+            if parent not in matches:
+                matches.append(parent)
     return matches
 
 
-def call_delete_conversation(conv_id: str) -> Tuple[bool, str]:
+def find_by_conv_id(root: Path, conv_id: str) -> List[Path]:
+    return [d for d in find_all_session_dirs(root) if extract_conv_id(d / "context.md") == conv_id]
+
+
+def call_conversation_api(method: str, payload: dict) -> Tuple[bool, str, Optional[dict]]:
     addr = os.environ.get("ANTIGRAVITY_LS_ADDRESS", "")
     csrf = os.environ.get("ANTIGRAVITY_CSRF_TOKEN", "")
     if not addr or not csrf:
-        return False, "missing_env"
-    url = f"http://{addr}/product.v1.ConversationService/DeleteConversation"
+        return False, "missing_env", None
+    url = f"http://{addr}/product.v1.ConversationService/{method}"
     req = urllib.request.Request(
         url,
-        data=json.dumps({"conversationId": conv_id}, ensure_ascii=False).encode("utf-8"),
+        data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
         headers={
             "Content-Type": "application/json",
             "Connect-Protocol-Version": "1",
@@ -76,11 +84,32 @@ def call_delete_conversation(conv_id: str) -> Tuple[bool, str]:
         with urllib.request.urlopen(req, timeout=15) as resp:
             ct = (resp.headers.get("Content-Type") or "").strip()
             ok = resp.status == 200 and ct.lower().startswith("application/json")
-            return ok, f"http={resp.status},content_type={ct or 'none'}"
+            body = json.loads(resp.read().decode("utf-8")) if ok else None
+            return ok, f"http={resp.status},content_type={ct or 'none'}", body
     except urllib.error.HTTPError as e:
-        return False, f"http={e.code}"
+        return False, f"http={e.code}", None
     except Exception as e:
-        return False, str(e)
+        return False, str(e), None
+
+
+def list_live_conversation_ids() -> Optional[Set[str]]:
+    ids: Set[str] = set()
+    page_token = ""
+    while True:
+        payload = {"pageSize": 100, "includeArchived": True}
+        if page_token:
+            payload["pageToken"] = page_token
+        ok, _, data = call_conversation_api("ListConversations", payload)
+        if not ok or data is None:
+            return None
+        for c in data.get("conversations", []):
+            cid = c.get("id")
+            if cid:
+                ids.add(cid)
+        page_token = data.get("nextPageToken", "")
+        if not page_token:
+            break
+    return ids
 
 
 def is_safe_session_dir(target: Path, root: Path, force: bool) -> Tuple[bool, str]:
@@ -103,7 +132,7 @@ def main() -> int:
     parser.add_argument(
         "sessions",
         nargs="*",
-        help="Session directory path(s) to delete. Omit and pass --current to clean the active conversation's folder.",
+        help="Session directory path(s) to delete. Omit and pass --current, --all, or --orphans.",
     )
     parser.add_argument(
         "--current",
@@ -111,9 +140,24 @@ def main() -> int:
         help="Automatically locate and clean the session folder for $ANTIGRAVITY_CONVERSATION_ID.",
     )
     parser.add_argument(
+        "--all",
+        action="store_true",
+        help="Clean ALL workspace-setup session folders under --root (requires --confirm-all unless --dry-run).",
+    )
+    parser.add_argument(
+        "--orphans",
+        action="store_true",
+        help="Clean only session folders whose conversation ID no longer exists in Antigravity.",
+    )
+    parser.add_argument(
+        "--confirm-all",
+        action="store_true",
+        help="Required confirmation flag when executing --all without --dry-run.",
+    )
+    parser.add_argument(
         "--root",
         default=".",
-        help="Workspace root directory (used with --current and empty-parent pruning; default: cwd).",
+        help="Workspace root directory (used with --current/--all/--orphans and empty-parent pruning; default: cwd).",
     )
     parser.add_argument(
         "--delete-conversations",
@@ -137,11 +181,40 @@ def main() -> int:
     )
     args = parser.parse_args()
 
+    mode_count = sum(bool(x) for x in (args.current, args.all, args.orphans, bool(args.sessions)))
+    if mode_count > 1:
+        print("Error: specify only one of --current, --all, --orphans, or explicit session paths.", file=sys.stderr)
+        return 1
+
     root = Path(args.root).expanduser().resolve()
     current_conv_id = os.environ.get("ANTIGRAVITY_CONVERSATION_ID", "")
 
     targets: List[Path] = []
-    if args.current or not args.sessions:
+    if args.all:
+        if not args.dry_run and not args.confirm_all:
+            print(
+                "Error: --all deletes every session folder in the workspace. "
+                "Preview with --dry-run first and pass --confirm-all after explicit user confirmation.",
+                file=sys.stderr,
+            )
+            return 2
+        targets = find_all_session_dirs(root)
+        if not targets:
+            print(f"No workspace-setup session folders found under {root}.")
+            return 0
+    elif args.orphans:
+        live_ids = list_live_conversation_ids()
+        if live_ids is None:
+            print("Error: failed to query live conversations from ConversationService.", file=sys.stderr)
+            return 1
+        for d in find_all_session_dirs(root):
+            cid = extract_conv_id(d / "context.md")
+            if not cid or cid not in live_ids:
+                targets.append(d)
+        if not targets:
+            print(f"No orphan session folders found under {root}.")
+            return 0
+    elif args.current or not args.sessions:
         if not current_conv_id:
             print("Error: --current requires ANTIGRAVITY_CONVERSATION_ID environment variable.", file=sys.stderr)
             return 1
@@ -196,7 +269,7 @@ def main() -> int:
             if current_conv_id and conv_id == current_conv_id:
                 skipped_convs.append(f"{conv_id}:current_protected")
             else:
-                ok, info = call_delete_conversation(conv_id)
+                ok, info, _ = call_conversation_api("DeleteConversation", {"conversationId": conv_id})
                 if ok:
                     deleted_convs.append(conv_id)
                 else:
@@ -206,6 +279,7 @@ def main() -> int:
         print(f"[DRY-RUN] TOTAL_DIRS={len(targets)} TOTAL_FILES={total_files} TOTAL_BYTES={total_bytes}")
         return 0
 
+    print(f"CLEANED_COUNT={len(cleaned_dirs)}")
     print(f"CLEANED_DIRS={';'.join(cleaned_dirs)}")
     print(f"FILES_REMOVED={total_files}")
     print(f"BYTES_FREED={total_bytes}")
