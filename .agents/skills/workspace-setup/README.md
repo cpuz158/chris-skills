@@ -24,6 +24,12 @@ AI와 대화가 쌓이면 어떤 작업을 어느 폴더에 저장했는지 찾�
 2. 필요 시 통합된 새 주제로 폴더명과 대화 제목을 갱신합니다.
 3. 병합 원본이 된 예전 폴더와(옵션 지정 시) 예전 대화 세션을 자동으로 정리·삭제합니다.
 
+### 3. 세션 청소 (Clean)
+불필요하거나 정리하고 싶은 세션에서 `clean`을 요청하면:
+1. 현재 대화(`$ANTIGRAVITY_CONVERSATION_ID`)에 연결된 세션 폴더와 내부의 모든 파일·하위 폴더를 영구 삭제합니다.
+2. 삭제 후 상위 월별/대주제 폴더가 비게 되면 빈 폴더도 함께 정리합니다.
+3. 완료 후 사용자가 사이드바에서 **대화 세션만 삭제**하면 로컬 파일과 대화 기록이 모두 흔적 없이 정리됩니다.
+
 ## 사용 방법
 
 대화창에서 직접 부르거나, 워크스페이스 규칙과 연결해 자동으로 실행할 수 있습니다.
@@ -56,6 +62,12 @@ AI와 대화가 쌓이면 어떤 작업을 어느 폴더에 저장했는지 찾�
 
 ```text
 /workspace-setup Google Docs 관련 대화들 하나로 merge 해줘
+```
+
+현재 세션 폴더와 모든 데이터를 깨끗이 삭제하고 싶을 때:
+
+```text
+/workspace-setup clean
 ```
 
 ### 매 대화마다 자동 실행
@@ -93,6 +105,21 @@ python3 ~/.gemini/config/skills/workspace-setup/scripts/merge_sessions.py \
 - `--target <경로>`: 최신 날짜 자동 선택 대신 유지할 대상 폴더를 직접 지정합니다.
 - `--delete-conversations`: 병합된 원본 대화 세션도 Antigravity에서 함께 삭제합니다.
 
+세션 청소([scripts/clean_session.py](./scripts/clean_session.py)):
+
+```bash
+# 현재 대화 세션의 폴더 및 모든 데이터 삭제
+python3 ~/.gemini/config/skills/workspace-setup/scripts/clean_session.py --current --root "<워크스페이스_루트>"
+
+# 특정 세션 폴더 지정 삭제 (미리보기는 --dry-run)
+python3 ~/.gemini/config/skills/workspace-setup/scripts/clean_session.py "2026-12/26-12-17, 임시 테스트"
+```
+
+- `--current`: 현재 대화 ID(`$ANTIGRAVITY_CONVERSATION_ID`)와 일치하는 세션 폴더를 자동 탐색해 삭제합니다.
+- `--dry-run`: 실제 삭제 없이 대상 경로·파일 수·용량만 미리 확인합니다.
+- `--no-prune-parent`: 삭제 후 비어 있는 상위 월별/대주제 폴더를 유지합니다.
+- `--delete-conversations`: 현재 대화가 아닌 다른 세션 폴더를 삭제할 때 해당 대화 세션도 함께 삭제합니다.
+
 ## 생성되는 결과 예시
 
 "블로그 글 초안 정리" 주제로 실행하면 워크스페이스 아래에 다음 구조가 생깁니다.
@@ -126,4 +153,5 @@ GCP/
 - [README.md](./README.md): 사람용 한글 소개 문서
 - [scripts/init_session.sh](./scripts/init_session.sh): 월별 폴더 생성, `context.md` 초기화, 대화 제목 변경을 수행하는 셸 스크립트
 - [scripts/merge_sessions.py](./scripts/merge_sessions.py): 유사 세션을 최신 날짜 세션으로 병합하고 원본 폴더·대화를 정리하는 파이썬 스크립트
+- [scripts/clean_session.py](./scripts/clean_session.py): 세션 폴더와 내부 데이터를 일괄 삭제해 대화 세션만 지우면 정리되도록 청소하는 파이썬 스크립트
 - [assets/overview.jpg](./assets/overview.jpg): 스킬 동작 흐름을 정리한 개요 이미지

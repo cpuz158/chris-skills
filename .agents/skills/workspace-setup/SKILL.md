@@ -2,13 +2,13 @@
 name: workspace-setup
 description: >-
   Initializes and maintains a structured conversation workspace by creating a
-  `YYYY-MM/YYYY-MM-DD, <주제>` folder (or `<대주제>/YY-MM-DD, <주제>` when a
-  major topic/category is specified) in the active workspace root, renaming the
-  conversation session title to `YY-MM-DD, <주제>`, maintaining a structured
-  `context.md` (with TL;DR summary and tags), and merging similar sessions into
-  the latest-dated session upon request. Use when explicitly invoked (e.g.
-  `/workspace-setup`), when required by workspace rules, or when
-  merging/organizing past sessions.
+  `YYYY-MM/<날짜>, <주제>` folder (or `<대주제>/<날짜>, <주제>` when a major
+  topic/category is specified) in the active workspace root, renaming the
+  conversation session title to match, maintaining a structured `context.md`
+  (with TL;DR summary and tags), merging similar sessions into the latest-dated
+  session upon request, and cleaning (deleting) a session's folder and all its
+  data on demand. Use when explicitly invoked (e.g. `/workspace-setup`), when
+  required by workspace rules, or when merging or cleaning sessions.
 ---
 
 # Workspace Setup
@@ -104,7 +104,28 @@ bash <스킬_폴더_경로>/scripts/init_session.sh "<주제>" --category "<대�
 3. **요약 다듬기**:
    - 스크립트 실행 직후 target `context.md`의 `핵심 요약 (TL;DR)`과 중복 항목을 깔끔하게 한 번 정리해 가독성을 높입니다.
 
-## 5. 검증
+## 5. 세션 청소 (Clean)
+
+사용자가 현재 세션(또는 지정한 세션)의 작업 폴더와 모든 데이터를 삭제하고, 대화 세션만 지우면 깔끔하게 끝나도록 요청할 때(예: `"/workspace-setup clean"`, `"이 세션 clean 해줘"`, `"폴더 데이터 싹 지워줘"`), 다음 절차로 청소합니다:
+
+1. **대상 확인 (`--dry-run` 권장)**:
+   - 삭제는 영구적이므로, 사용자가 이미 현재 세션 삭제를 명확히 지시한 경우가 아니라면 삭제될 폴더 경로와 파일 수를 먼저 안내합니다.
+2. **청소 스크립트 실행** ([scripts/clean_session.py](./scripts/clean_session.py)):
+   ```bash
+   # 현재 대화($ANTIGRAVITY_CONVERSATION_ID)의 세션 폴더 자동 탐색 후 전체 삭제
+   python3 <스킬_폴더_경로>/scripts/clean_session.py --current --root "<워크스페이스_루트>"
+
+   # 특정 세션 폴더 지정 삭제 (다른 세션의 대화까지 함께 삭제하려면 --delete-conversations 추가)
+   python3 <스킬_폴더_경로>/scripts/clean_session.py "<세션폴더>" [--dry-run] [--delete-conversations]
+   ```
+   - 대상 세션 폴더와 그 안의 모든 파일·하위 폴더를 영구 삭제합니다.
+   - 삭제 후 상위 월별(`YYYY-MM/`) 또는 대주제(`<대주제>/`) 폴더가 비게 되면 빈 상위 폴더도 함께 정리합니다(`--no-prune-parent`로 끌 수 있음).
+   - 현재 실행 중인 대화 세션 자체는 보호되므로 삭제하지 않습니다.
+3. **종료 안내 (중요)**:
+   - **`clean` 실행 직후에는 해당 세션의 폴더나 `context.md`를 절대 다시 생성·업데이트하지 않습니다.**
+   - 삭제된 폴더 경로와 정리된 파일 수를 보고하고, *"이제 사이드바에서 이 대화 세션만 삭제하시면 모든 흔적이 정리됩니다."*라고 안내합니다.
+
+## 6. 검증
 
 초기화 직후 다음을 확인합니다:
 1. `YYYY-MM/YYYY-MM-DD, <주제>` 폴더가 생성되었는지 확인
