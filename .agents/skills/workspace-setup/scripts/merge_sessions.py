@@ -21,15 +21,32 @@ from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-FOLDER_RE = re.compile(r"^((?:\d{4}|\d{2})-\d{2}-\d{2}),\s*(.+)$")
+FOLDER_RE = re.compile(
+    r"^(\d{4}-\d{2}-\d{2}|\d{2}-\d{2}-\d{2}|\d{8}|\d{6}|\d{2}-\d{2}|\d{4}\.\d{2}\.\d{2}|\d{2}\.\d{2}\.\d{2}),\s*(.+)$"
+)
 CONV_ID_RE = re.compile(r"^\s*-\s*\*\*대화 ID\*\*:\s*`([^`]+)`", re.MULTILINE)
 TAGS_RE = re.compile(r"^\s*-\s*\*\*태그\*\*:\s*(.+)$", re.MULTILINE)
 CREATED_RE = re.compile(r"^\s*-\s*\*\*생성 일시\*\*:\s*(.+)$", re.MULTILINE)
 CATEGORY_RE = re.compile(r"^\s*-\s*\*\*대주제\*\*:\s*(.+)$", re.MULTILINE)
 
 
-def normalize_date(date_str: str) -> str:
-    return f"20{date_str}" if len(date_str) == 8 else date_str
+def normalize_date(date_str: str, fallback_year: str = "") -> str:
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", date_str):
+        return date_str
+    if re.fullmatch(r"\d{2}-\d{2}-\d{2}", date_str):
+        return f"20{date_str}"
+    if re.fullmatch(r"\d{8}", date_str):
+        return f"{date_str[:4]}-{date_str[4:6]}-{date_str[6:8]}"
+    if re.fullmatch(r"\d{6}", date_str):
+        return f"20{date_str[:2]}-{date_str[2:4]}-{date_str[4:6]}"
+    if re.fullmatch(r"\d{4}\.\d{2}\.\d{2}", date_str):
+        return date_str.replace(".", "-")
+    if re.fullmatch(r"\d{2}\.\d{2}\.\d{2}", date_str):
+        return f"20{date_str.replace('.', '-')}"
+    if re.fullmatch(r"\d{2}-\d{2}", date_str):
+        yr = fallback_year or str(datetime.now().year)
+        return f"{yr}-{date_str}"
+    return date_str
 
 
 def parse_folder_meta(path: Path) -> Tuple[str, str, str]:
@@ -37,10 +54,21 @@ def parse_folder_meta(path: Path) -> Tuple[str, str, str]:
     m = FOLDER_RE.match(path.name)
     if not m:
         raise ValueError(
-            f"Session folder name must match 'YYYY-MM-DD, <topic>' or 'YY-MM-DD, <topic>': {path}"
+            f"Session folder name must start with a supported date preset followed by ', <topic>': {path}"
         )
     raw_date = m.group(1)
-    return raw_date, normalize_date(raw_date), m.group(2).strip()
+    fallback_year = ""
+    if re.fullmatch(r"\d{2}-\d{2}", raw_date):
+        parent_m = re.match(r"^(\d{4})-\d{2}$", path.parent.name)
+        if parent_m:
+            fallback_year = parent_m.group(1)
+        else:
+            ctx = path / "context.md"
+            if ctx.exists():
+                cm = CREATED_RE.search(ctx.read_text(encoding="utf-8"))
+                if cm and re.match(r"^\d{4}", cm.group(1).strip()):
+                    fallback_year = cm.group(1).strip()[:4]
+    return raw_date, normalize_date(raw_date, fallback_year), m.group(2).strip()
 
 
 def extract_category(text: str) -> str:
@@ -259,7 +287,11 @@ def main() -> int:
 
     final_topic = sanitize_topic(args.topic) if args.topic else target_topic
     final_session_name = f"{target_raw_date}, {final_topic}"
-    final_title_name = f"{target_norm_date[2:]}, {final_topic}"
+    final_title_name = (
+        f"{target_norm_date[2:]}, {final_topic}"
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", target_raw_date)
+        else f"{target_raw_date}, {final_topic}"
+    )
     final_dir = target_dir.parent / final_session_name
 
     if args.dry_run:

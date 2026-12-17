@@ -5,7 +5,7 @@ Total skills: **2**
 | Skill | Description | Size | Side Effects | Examples |
 | :--- | :--- | :--- | :--- | :--- |
 | `pastel-sketch-diagram` | Converts technical documents, notes, market analyses, architectures, workflows, or concepts into publicatio... | 138L (~3298 tok) | `subagent`, `network/api`, `interactive` | 3 files |
-| `workspace-setup` | Initializes and maintains a structured conversation workspace by creating a `YYYY-MM/YYYY-MM-DD, <주제>` fold... | 100L (~1189 tok) | `shell`, `file-write`, `network/api` | 3 files |
+| `workspace-setup` | Initializes and maintains a structured conversation workspace by creating a `YYYY-MM/YYYY-MM-DD, <주제>` fold... | 112L (~1362 tok) | `shell`, `file-write`, `network/api` | 3 files |
 
 ## `pastel-sketch-diagram`
 
@@ -53,7 +53,7 @@ Initializes and maintains a structured conversation workspace by creating a `YYY
 - **output** (`output-context.md`, 0.8 KB)
 
 ```text
-# 2026-12-14, 블로그 글 초안 정리
+# 26-12-14, 블로그 글 초안 정리
 
 - **생성 일시**: 2026-12-14 00:40:05 +0900
 - **주제**: 블로그 글 초안 정리
@@ -89,10 +89,11 @@ Initializes and maintains a structured conversation workspace by creating a `YYY
 - **output** (`output-stdout.txt`, 0.3 KB)
 
 ```text
-SESSION_NAME=2026-12-14, 블로그 글 초안 정리
+SESSION_NAME=26-12-14, 블로그 글 초안 정리
+DATE_FORMAT=yy-mm-dd
 TITLE_NAME=26-12-14, 블로그 글 초안 정리
-SESSION_DIR=<workspace>/2026-12/2026-12-14, 블로그 글 초안 정리
-CONTEXT_FILE=<workspace>/2026-12/2026-12-14, 블로그 글 초안 정리/context.md (created)
+SESSION_DIR=<workspace>/2026-12/26-12-14, 블로그 글 초안 정리
+CONTEXT_FILE=<workspace>/2026-12/26-12-14, 블로그 글 초안 정리/context.md (created)
 TITLE_UPDATED=skipped(missing_env)
 
 ```

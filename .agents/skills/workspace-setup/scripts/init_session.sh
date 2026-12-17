@@ -1,13 +1,27 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Usage: init_session.sh "<topic>" [--category "<major-topic>"] [--date YYYY-MM-DD] [--root /path/to/workspace] [--tags "tag1,tag2"]
+# Usage: init_session.sh "<topic>" [--category "<major-topic>"] [--date YYYY-MM-DD] [--date-format <preset>] [--root /path/to/workspace] [--tags "tag1,tag2"]
 
 TOPIC=""
 CATEGORY=""
 DATE_STR="$(date +%Y-%m-%d)"
+DATE_FORMAT="yy-mm-dd"
 ROOT_DIR="$(pwd)"
 TAGS_RAW=""
+
+print_presets() {
+  cat <<'EOF'
+Available --date-format presets (example for 2026-12-17):
+  yy-mm-dd     26-12-17     (default) Short sortable date
+  yyyy-mm-dd   2026-12-17   Full ISO 8601 date
+  yymmdd       261217       Compact 6-digit date
+  yyyymmdd     20261217     Compact 8-digit date
+  mm-dd        12-17        Month-day only
+  yy.mm.dd     26.12.17     Short dot-separated date
+  yyyy.mm.dd   2026.12.17   Full dot-separated date
+EOF
+}
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -19,6 +33,14 @@ while [[ $# -gt 0 ]]; do
       DATE_STR="$2"
       shift 2
       ;;
+    --date-format)
+      DATE_FORMAT="$2"
+      shift 2
+      ;;
+    --list-date-formats)
+      print_presets
+      exit 0
+      ;;
     --root)
       ROOT_DIR="$2"
       shift 2
@@ -28,7 +50,9 @@ while [[ $# -gt 0 ]]; do
       shift 2
       ;;
     -h|--help)
-      echo "Usage: $0 \"<topic>\" [--category \"<major-topic>\"] [--date YYYY-MM-DD] [--root <dir>] [--tags \"tag1,tag2\"]"
+      echo "Usage: $0 \"<topic>\" [--category \"<major-topic>\"] [--date YYYY-MM-DD] [--date-format <preset>] [--root <dir>] [--tags \"tag1,tag2\"]"
+      echo ""
+      print_presets
       exit 0
       ;;
     *)
@@ -44,7 +68,7 @@ done
 
 if [[ -z "$TOPIC" ]]; then
   echo "Error: topic is required." >&2
-  echo "Usage: $0 \"<topic>\" [--category \"<major-topic>\"] [--date YYYY-MM-DD] [--root <dir>] [--tags \"tag1,tag2\"]" >&2
+  echo "Usage: $0 \"<topic>\" [--category \"<major-topic>\"] [--date YYYY-MM-DD] [--date-format <preset>] [--root <dir>] [--tags \"tag1,tag2\"]" >&2
   exit 1
 fi
 
@@ -52,6 +76,27 @@ if [[ ! "$DATE_STR" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
   echo "Error: --date must be in YYYY-MM-DD format (got: ${DATE_STR})." >&2
   exit 1
 fi
+
+YYYY="${DATE_STR:0:4}"
+YY="${DATE_STR:2:2}"
+MM="${DATE_STR:5:2}"
+DD="${DATE_STR:8:2}"
+MONTH_STR="${YYYY}-${MM}"
+
+case "${DATE_FORMAT,,}" in
+  yy-mm-dd)   FORMATTED_DATE="${YY}-${MM}-${DD}" ;;
+  yyyy-mm-dd) FORMATTED_DATE="${YYYY}-${MM}-${DD}" ;;
+  yymmdd)     FORMATTED_DATE="${YY}${MM}${DD}" ;;
+  yyyymmdd)   FORMATTED_DATE="${YYYY}${MM}${DD}" ;;
+  mm-dd)      FORMATTED_DATE="${MM}-${DD}" ;;
+  yy.mm.dd)   FORMATTED_DATE="${YY}.${MM}.${DD}" ;;
+  yyyy.mm.dd) FORMATTED_DATE="${YYYY}.${MM}.${DD}" ;;
+  *)
+    echo "Error: unsupported --date-format '${DATE_FORMAT}'." >&2
+    print_presets >&2
+    exit 1
+    ;;
+esac
 
 sanitize_name() {
   python3 -c '
@@ -85,15 +130,12 @@ for p in parts:
 print(" ".join(f"#{t}" for t in seen))
 ' "$TAGS_RAW")"
 
-MONTH_STR="${DATE_STR:0:7}"
-SHORT_DATE="${DATE_STR:2}"
-TITLE_NAME="${SHORT_DATE}, ${SAFE_TOPIC}"
+SESSION_NAME="${FORMATTED_DATE}, ${SAFE_TOPIC}"
+TITLE_NAME="${FORMATTED_DATE}, ${SAFE_TOPIC}"
 
 if [[ -n "$SAFE_CATEGORY" ]]; then
-  SESSION_NAME="${SHORT_DATE}, ${SAFE_TOPIC}"
   SESSION_DIR="${ROOT_DIR}/${SAFE_CATEGORY}/${SESSION_NAME}"
 else
-  SESSION_NAME="${DATE_STR}, ${SAFE_TOPIC}"
   SESSION_DIR="${ROOT_DIR}/${MONTH_STR}/${SESSION_NAME}"
 fi
 
@@ -180,6 +222,7 @@ echo "SESSION_NAME=${SESSION_NAME}"
 if [[ -n "$SAFE_CATEGORY" ]]; then
   echo "CATEGORY=${SAFE_CATEGORY}"
 fi
+echo "DATE_FORMAT=${DATE_FORMAT,,}"
 echo "TITLE_NAME=${TITLE_NAME}"
 echo "SESSION_DIR=${SESSION_DIR}"
 echo "CONTEXT_FILE=${CONTEXT_FILE} (${CONTEXT_STATUS})"

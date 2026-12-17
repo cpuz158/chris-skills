@@ -20,13 +20,23 @@ description: >-
 1. 로컬 기준 오늘 날짜를 `YYYY-MM-DD` 형식으로 구합니다.
 2. 사용자의 첫 요청에서 핵심 주제를 간결하게 요약해 `<주제>`를 정합니다.
    - 파일/폴더명에 사용할 수 없는 문자(`/`, `\`, `:`, `*`, `?`, `"`, `<`, `>`, `|`)는 제거하거나 `-`로 대체합니다.
-3. **대주제(Category) 여부 결정** (세션 시작 시 `/workspace-setup` 호출 시점에 결정):
+3. **대주제(Category) 및 날짜 프리셋 결정** (세션 시작 시 `/workspace-setup` 호출 시점에 결정):
    - 사용자가 대주제를 지정했거나(예: `/workspace-setup [대주제: GCP] Gemini API IAM 권한`, `/workspace-setup GCP / IAM 정리`), 같은 워크스페이스 내에서 큰 프로젝트/주제 단위로 묶는 경우 `--category "<대주제>"`를 지정합니다.
-   - 대주제가 지정되지 않은 일반 대화는 기본 월별(`YYYY-MM/`) 구조를 사용합니다.
-4. 경로 및 이름 형식:
-   - **대주제가 있는 경우**: `<루트>/<대주제>/YY-MM-DD, <주제>/` (예: `GCP/26-12-17, Gemini API IAM 권한/`)
-   - **대주제가 없는 경우 (기본)**: `<루트>/YYYY-MM/YYYY-MM-DD, <주제>/` (예: `2026-12/2026-12-17, 블로그 글 초안 정리/`)
-   - **대화 세션 제목**: `YY-MM-DD, <주제>` (예: `26-12-17, 블로그 글 초안 정리` — 사이드바 폭에서 주제가 덜 잘리도록 앞 2자리 연도 생략)
+   - 날짜 표기 형식은 `--date-format <프리셋>`으로 지정할 수 있으며, 미지정 시 기본값 `yy-mm-dd`를 사용합니다. 워크스페이스 `GEMINI.md`에 선호 프리셋이 적혀 있으면 해당 프리셋을 따릅니다.
+   - **지원하는 날짜 프리셋 (`2026-12-17` 기준)**:
+     | 프리셋 | 예시 | 특징 |
+     | :--- | :--- | :--- |
+     | `yy-mm-dd` *(기본값)* | `26-12-17` | 짧고 정렬 가능, 사이드바 가독성 균형 |
+     | `yyyy-mm-dd` | `2026-12-17` | 표준 ISO 8601 전체 표기 |
+     | `yymmdd` | `261217` | 구분자 없는 6자리 초압축 |
+     | `yyyymmdd` | `20261217` | 구분자 없는 8자리 |
+     | `mm-dd` | `12-17` | 연도 생략 (`YYYY-MM/` 폴더 조합 시 간결) |
+     | `yy.mm.dd` | `26.12.17` | 짧은 점(`.`) 구분 표기 |
+     | `yyyy.mm.dd` | `2026.12.17` | 전체 점(`.`) 구분 표기 |
+4. 경로 및 이름 형식 (`<날짜>`는 선택된 프리셋 적용):
+   - **대주제가 있는 경우**: `<루트>/<대주제>/<날짜>, <주제>/` (예: `GCP/26-12-17, Gemini API IAM 권한/`)
+   - **대주제가 없는 경우 (기본)**: `<루트>/YYYY-MM/<날짜>, <주제>/` (예: `2026-12/26-12-17, 블로그 글 초안 정리/`)
+   - **대화 세션 제목**: `<날짜>, <주제>` (예: `26-12-17, 블로그 글 초안 정리`)
 5. **이미 현재 대화를 위해 생성된 폴더가 있다면** 새로 만들지 않고 기존 폴더와 `context.md`를 계속 사용합니다.
 
 ## 2. 폴더 생성, `context.md` 초기화, 대화 세션 제목 변경
@@ -34,23 +44,25 @@ description: >-
 대화 시작 시 이 `SKILL.md`가 위치한 스킬 폴더의 [scripts/init_session.sh](./scripts/init_session.sh) 헬퍼 스크립트를 실행합니다:
 
 ```bash
-# 기본 (월별 폴더)
+# 기본 (월별 폴더, yy-mm-dd)
 bash <스킬_폴더_경로>/scripts/init_session.sh "<주제>" --tags "태그1,태그2"
 
-# 대주제(Category) 지정 시 (<대주제>/YY-MM-DD, <주제>/)
-bash <스킬_폴더_경로>/scripts/init_session.sh "<주제>" --category "<대주제>" --tags "태그1,태그2"
+# 대주제 + 날짜 프리셋 지정
+bash <스킬_폴더_경로>/scripts/init_session.sh "<주제>" --category "<대주제>" --date-format yymmdd --tags "태그1,태그2"
 ```
 
 선택 옵션:
-- `--category "<대주제>"` (별칭 `--group`): 대주제 하위 폴더 `<대주제>/YY-MM-DD, <주제>/`로 생성하고 `context.md`에 `대주제` 메타데이터를 기록
+- `--category "<대주제>"` (별칭 `--group`): 대주제 하위 폴더 `<대주제>/<날짜>, <주제>/`로 생성하고 `context.md`에 `대주제` 메타데이터를 기록
+- `--date-format <프리셋>`: 날짜 형식 프리셋 지정 (`yy-mm-dd`, `yyyy-mm-dd`, `yymmdd`, `yyyymmdd`, `mm-dd`, `yy.mm.dd`, `yyyy.mm.dd` / 기본값: `yy-mm-dd`)
+- `--list-date-formats`: 사용 가능한 날짜 프리셋 목록 출력
 - `--date YYYY-MM-DD`: 날짜를 직접 지정해야 할 때 사용 (기본값: 로컬 오늘 날짜)
 - `--root <경로>`: 폴더를 생성할 기준 경로 (기본값: 현재 워크스페이스 루트)
 - `--tags "태그1,태그2"`: `context.md` 상단에 기록할 `#태그` 목록 지정
 
 스크립트가 수행하는 작업:
-1. `<루트>/<대주제>/YY-MM-DD, <주제>/` (대주제 지정 시) 또는 `<루트>/YYYY-MM/YYYY-MM-DD, <주제>/` (기본) 디렉터리 생성
+1. `<루트>/<대주제>/<날짜>, <주제>/` (대주제 지정 시) 또는 `<루트>/YYYY-MM/<날짜>, <주제>/` (기본) 디렉터리 생성
 2. 해당 폴더 안에 `context.md` 파일 생성 (이미 존재하면 덮어쓰지 않음)
-3. Antigravity `ConversationService/UpdateConversation` API를 호출해 현재 대화(`$ANTIGRAVITY_CONVERSATION_ID`)의 제목(`annotations.title`)을 `YY-MM-DD, <주제>`로 설정
+3. Antigravity `ConversationService/UpdateConversation` API를 호출해 현재 대화(`$ANTIGRAVITY_CONVERSATION_ID`)의 제목(`annotations.title`)을 `<날짜>, <주제>`로 설정
 
 > [!NOTE]
 > 만약 샌드박스에서 `ConversationService` 로컬 HTTP 호출이 차단되면(`Port ... not allowed for HTTP` 또는 HTTP 403 등), `conversations` 스킬 안내에 따라 해당 호출만 샌드박스 밖에서 재실행하거나 사용자에게 알립니다.
