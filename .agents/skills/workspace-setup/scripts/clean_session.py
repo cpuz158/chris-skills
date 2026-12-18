@@ -62,11 +62,19 @@ def session_bases(root: Path) -> List[Path]:
     return bases
 
 
+def is_workspace_context(ctx_path: Path) -> bool:
+    if not ctx_path.is_file():
+        return False
+    return "**대화 ID**" in ctx_path.read_text(encoding="utf-8", errors="replace")
+
+
 def find_all_session_dirs(root: Path) -> List[Path]:
     matches: List[Path] = []
     for base in session_bases(root):
         for depth_glob in ("*/context.md", "*/*/context.md"):
             for ctx in sorted(base.glob(depth_glob)):
+                if not is_workspace_context(ctx):
+                    continue
                 parent = ctx.parent.resolve()
                 if parent not in matches:
                     matches.append(parent)
@@ -135,8 +143,8 @@ def is_safe_session_dir(target: Path, root: Path, force: bool) -> Tuple[bool, st
         return False, f"refusing to delete protected directory: {resolved}"
     if not resolved.is_dir():
         return False, f"directory not found: {resolved}"
-    if not force and not (resolved / "context.md").is_file():
-        return False, f"missing context.md (not a workspace-setup session dir; use --force to override): {resolved}"
+    if not force and not is_workspace_context(resolved / "context.md"):
+        return False, f"not a workspace-setup session dir (missing context.md with '**대화 ID**'; use --force to override): {resolved}"
     return True, ""
 
 

@@ -201,7 +201,7 @@ fi
 
 if [[ -z "$TOPIC" ]]; then
   echo "Error: topic is required." >&2
-  echo "Usage: $0 \"<topic>\" [--category \"<major-topic>\"] [--date YYYY-MM-DD] [--date-format <preset>] [--root <dir>] [--tags \"tag1,tag2\"]" >&2
+  echo "Usage: $0 \"<topic>\" [--title-only] [--category \"<major-topic>\"] [--date YYYY-MM-DD] [--date-format <preset>] [--root <dir>] [--tags \"tag1,tag2\"] [--sessions|--no-sessions] [--gitignore|--git-exclude]" >&2
   exit 1
 fi
 
@@ -353,7 +353,8 @@ print(json.dumps({
 }, ensure_ascii=False))
 ' "$CONV_ID" "$TITLE_NAME")"
 
-  CURL_META="$(curl -sS -o /tmp/ws_setup_resp.json -w "%{http_code}\n%{content_type}" -X POST \
+  RESP_FILE="$(mktemp)"
+  CURL_META="$(curl -sS -o "$RESP_FILE" -w "%{http_code}\n%{content_type}" -X POST \
     "http://${ANTIGRAVITY_LS_ADDRESS}/product.v1.ConversationService/UpdateConversation" \
     -H "Content-Type: application/json" \
     -H "Connect-Protocol-Version: 1" \
@@ -367,9 +368,9 @@ print(json.dumps({
   else
     TITLE_STATUS="failed(http=${HTTP_CODE:-0},content_type=${CONTENT_TYPE:-none})"
     echo "Warning: failed to update conversation title (HTTP ${HTTP_CODE:-0}, Content-Type: ${CONTENT_TYPE:-none}):" >&2
-    cat /tmp/ws_setup_resp.json >&2 || true
+    cat "$RESP_FILE" >&2 || true
   fi
-  rm -f /tmp/ws_setup_resp.json
+  rm -f "$RESP_FILE"
 else
   TITLE_STATUS="skipped(missing_env)"
 fi

@@ -397,11 +397,21 @@ def main() -> int:
         )
         title_updated = "ok" if ok else f"failed({info})"
 
-    # Delete source folders
+    # Delete source folders and prune empty month/category parents
     deleted_dirs: List[str] = []
+    pruned_parents: List[str] = []
     for si in source_infos:
-        shutil.rmtree(si["dir"])
-        deleted_dirs.append(str(si["dir"]))
+        src_dir = si["dir"]
+        parent = src_dir.parent
+        shutil.rmtree(src_dir)
+        deleted_dirs.append(str(src_dir))
+        if parent != target_dir.parent and parent.is_dir():
+            try:
+                if not any(parent.iterdir()):
+                    parent.rmdir()
+                    pruned_parents.append(str(parent))
+            except OSError:
+                pass
 
     # Delete source conversations by default unless --keep-conversations is set
     current_conv_id = os.environ.get("ANTIGRAVITY_CONVERSATION_ID", "")
@@ -428,6 +438,8 @@ def main() -> int:
     print(f"TITLE_UPDATED={title_updated}")
     print(f"MERGED_COUNT={len(source_infos)}")
     print(f"DELETED_DIRS={';'.join(deleted_dirs)}")
+    if pruned_parents:
+        print(f"PRUNED_PARENTS={';'.join(pruned_parents)}")
     print(f"DELETED_CONVS={','.join(deleted_convs)}")
     if skipped_convs:
         print(f"SKIPPED_CONVS={','.join(skipped_convs)}")
