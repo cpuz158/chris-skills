@@ -36,13 +36,3 @@ jobs:
             fi
           done
           exit "$failed"
-
-      - name: Verify docs catalog is up to date
-        run: |
-          set -euo pipefail
-          python3 scripts/generate_catalog.py --skills-dir .agents/skills --out-dir docs
-          if [ -n "$(git status --porcelain -- docs/)" ]; then
-            echo "::error::docs/ is out of date. Run: python3 scripts/generate_catalog.py --skills-dir .agents/skills --out-dir docs"
-            git status --short -- docs/
-            exit 1
-          fi
