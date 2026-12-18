@@ -50,13 +50,26 @@ def dir_stats(path: Path) -> Tuple[int, int]:
     return file_count, total_bytes
 
 
+SESSIONS_DIRNAME = ".sessions"
+
+
+def session_bases(root: Path) -> List[Path]:
+    """Directories that hold session folders: the workspace root and, if present, root/.sessions."""
+    bases = [root]
+    sessions = root / SESSIONS_DIRNAME
+    if sessions.is_dir():
+        bases.append(sessions)
+    return bases
+
+
 def find_all_session_dirs(root: Path) -> List[Path]:
     matches: List[Path] = []
-    for depth_glob in ("*/context.md", "*/*/context.md"):
-        for ctx in sorted(root.glob(depth_glob)):
-            parent = ctx.parent.resolve()
-            if parent not in matches:
-                matches.append(parent)
+    for base in session_bases(root):
+        for depth_glob in ("*/context.md", "*/*/context.md"):
+            for ctx in sorted(base.glob(depth_glob)):
+                parent = ctx.parent.resolve()
+                if parent not in matches:
+                    matches.append(parent)
     return matches
 
 
@@ -263,7 +276,7 @@ def main() -> int:
         cleaned_dirs.append(str(t))
 
         # Prune empty month/category parent folder if it sits directly under root
-        if not args.no_prune_parent and parent != root and parent.parent == root:
+        if not args.no_prune_parent and parent not in session_bases(root) and parent.parent in session_bases(root):
             try:
                 if parent.is_dir() and not any(parent.iterdir()):
                     parent.rmdir()

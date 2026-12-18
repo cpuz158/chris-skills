@@ -39,6 +39,30 @@ description: >-
    - **대화 세션 제목**: `<날짜>, <주제>` (예: `26-12-17, 블로그 글 초안 정리`)
 5. **이미 현재 대화를 위해 생성된 폴더가 있다면** 새로 만들지 않고 기존 폴더와 `context.md`를 계속 사용합니다.
 
+## 1-1. 소스코드 프로젝트 감지와 `.sessions/` 저장소 (초기 셋업 시 사용자에게 확인)
+
+워크스페이스가 소스코드 프로젝트이면 `context.md` 같은 대화 기록이 Git에 섞이기 쉽습니다. 그래서 **초기 셋업 때 한 번** 사용자에게 저장 위치를 되묻습니다.
+
+1. **감지 (항상 먼저 실행)**: 폴더를 만들기 전에 아래를 실행합니다.
+   ```bash
+   bash <스킬_폴더_경로>/scripts/init_session.sh --detect --root "<워크스페이스_루트>"
+   ```
+   출력 예: `PROJECT_KIND=source`, `PROJECT_EVIDENCE=package.json,source-files=12`, `GIT_REPO=yes`, `SETUP_STATE=initial`, `NEEDS_STORAGE_DECISION=yes`
+   - `PROJECT_KIND=source`: `package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `pom.xml` 등 빌드·매니페스트 파일이 있거나 소스 파일(`.py`, `.ts`, `.go`, `.rs` 등)이 3개 이상일 때
+   - `SETUP_STATE=initial`: 이 워크스페이스에 이전 세션 폴더(`context.md`)나 `.sessions/`가 아직 없을 때
+2. **되묻기**: `NEEDS_STORAGE_DECISION=yes`일 때만 `ask_question`으로 사용자에게 묻습니다. 근거(`PROJECT_EVIDENCE`)와 Git 여부(`GIT_REPO`)를 질문에 함께 알려 줍니다.
+   - **(권장) `.sessions/`에 저장하고 Git에서 제외**: 대화 기록이 `.sessions/` 아래에 쌓이고 Git 추적에서 빠집니다. (`GIT_REPO=yes`일 때만 제외 설정)
+   - **`.sessions/`에 저장하고 `.gitignore`에 추가**: 팀과 같은 제외 규칙을 공유하려는 경우
+   - **기존 방식대로 루트에 저장**: `YYYY-MM/` 폴더를 워크스페이스 루트에 만듭니다.
+3. **선택 반영**: 세션 초기화(2장)에서 선택에 맞는 옵션을 붙입니다.
+   - `.sessions/` + Git 로컬 제외 → `--sessions` (`.git/info/exclude`에 `.sessions/` 추가, 저장소 파일은 수정되지 않음)
+   - `.sessions/` + `.gitignore` → `--sessions --gitignore`
+   - 루트 저장 → `--no-sessions`
+4. **이후 세션**: `.sessions/`가 이미 있으면 옵션 없이도 자동으로 `.sessions/` 아래에 저장하고 다시 묻지 않습니다. 루트 저장을 선택한 경우에는 첫 세션 폴더가 만들어지므로 `SETUP_STATE=existing`이 되어 다시 묻지 않습니다.
+5. `PROJECT_KIND=plain`이거나 `NEEDS_STORAGE_DECISION=no`이면 질문 없이 기존 방식으로 진행합니다.
+
+`.sessions/` 아래 구조는 루트와 같습니다: `.sessions/YYYY-MM/<날짜>, <주제>/` 또는 `.sessions/<대주제>/<날짜>, <주제>/`. `merge`와 `clean`(`--all`, `--orphans`, `--current`)도 `.sessions/`를 자동으로 탐색합니다.
+
 ## 2. 폴더 생성, `context.md` 초기화, 대화 세션 제목 변경
 
 대화 시작 시 이 `SKILL.md`가 위치한 스킬 폴더의 [scripts/init_session.sh](./scripts/init_session.sh) 헬퍼 스크립트를 실행합니다:
@@ -52,12 +76,18 @@ bash <스킬_폴더_경로>/scripts/init_session.sh "<주제>" --category "<대�
 
 # 폴더·context.md 없이 대화 제목만 변경 (설정 점검 등 메타 작업용)
 bash <스킬_폴더_경로>/scripts/init_session.sh "<주제>" --title-only
+
+# 소스코드 프로젝트: .sessions/ 에 저장하고 Git에서 제외 (1-1장 참고)
+bash <스킬_폴더_경로>/scripts/init_session.sh "<주제>" --sessions
 ```
 
 선택 옵션:
 - `--title-only`: 세션 폴더와 `context.md`는 생성하지 않고, 현재 대화 제목(`ConversationService/UpdateConversation`)만 `<날짜>, <주제>`(기본 `yy-mm-dd`)로 변경합니다. 설정 점검이나 간단한 메타 작업처럼 로컬 폴더를 남길 필요가 없을 때 사용합니다.
 - `--category "<대주제>"` (별칭 `--group`): 대주제 하위 폴더 `<대주제>/<날짜>, <주제>/`로 생성하고 `context.md`에 `대주제` 메타데이터를 기록
 - `--date-format <프리셋>`: 날짜 형식 프리셋 지정 (`yy-mm-dd`, `yyyy-mm-dd`, `yymmdd`, `yyyymmdd`, `mm-dd`, `yy.mm.dd`, `yyyy.mm.dd` / 기본값: `yy-mm-dd`)
+- `--detect`: 폴더를 만들지 않고 프로젝트 종류·Git 여부·초기 셋업 여부·저장 위치 확인 필요 여부(`NEEDS_STORAGE_DECISION`)만 출력 (1-1장)
+- `--sessions` / `--no-sessions`: 세션을 `.sessions/` 아래에 저장 / 루트에 저장하도록 강제. 미지정(auto)이면 `.sessions/`가 이미 있을 때만 `.sessions/`를 사용
+- `--gitignore`: `--sessions`와 함께 쓰면 `.git/info/exclude` 대신 `.gitignore`에 `.sessions/`를 추가 (이미 제외돼 있으면 건드리지 않음)
 - `--list-date-formats`: 사용 가능한 날짜 프리셋 목록 출력
 - `--date YYYY-MM-DD`: 날짜를 직접 지정해야 할 때 사용 (기본값: 로컬 오늘 날짜)
 - `--root <경로>`: 폴더를 생성할 기준 경로 (기본값: 현재 워크스페이스 루트)
@@ -66,7 +96,8 @@ bash <스킬_폴더_경로>/scripts/init_session.sh "<주제>" --title-only
 스크립트가 수행하는 작업:
 1. `<루트>/<대주제>/<날짜>, <주제>/` (대주제 지정 시) 또는 `<루트>/YYYY-MM/<날짜>, <주제>/` (기본) 디렉터리 생성
 2. 해당 폴더 안에 `context.md` 파일 생성 (이미 존재하면 덮어쓰지 않음)
-3. Antigravity `ConversationService/UpdateConversation` API를 호출해 현재 대화(`$ANTIGRAVITY_CONVERSATION_ID`)의 제목(`annotations.title`)을 `<날짜>, <주제>`로 설정
+3. `.sessions/` 저장 시 Git 저장소이면 `.sessions/`를 제외 목록에 한 번만 추가 (출력 `GIT_IGNORE=added(...)|already-ignored|not-a-git-repo`)
+4. Antigravity `ConversationService/UpdateConversation` API를 호출해 현재 대화(`$ANTIGRAVITY_CONVERSATION_ID`)의 제목(`annotations.title`)을 `<날짜>, <주제>`로 설정
 
 > [!NOTE]
 > 만약 샌드박스에서 `ConversationService` 로컬 HTTP 호출이 차단되면(`Port ... not allowed for HTTP` 또는 HTTP 403 등), `conversations` 스킬 안내에 따라 해당 호출만 샌드박스 밖에서 재실행하거나 사용자에게 알립니다.
@@ -143,6 +174,6 @@ bash <스킬_폴더_경로>/scripts/init_session.sh "<주제>" --title-only
 ## 6. 검증
 
 초기화 직후 다음을 확인합니다:
-1. `YYYY-MM/YY-MM-DD, <주제>` (또는 `<대주제>/YY-MM-DD, <주제>`) 폴더가 생성되었는지 확인 (`--title-only`인 경우 미생성이 정상)
+1. `YYYY-MM/YY-MM-DD, <주제>` (또는 `<대주제>/YY-MM-DD, <주제>`) 폴더가 생성되었는지 확인 (`--title-only`인 경우 미생성이 정상). `.sessions/`를 쓴 경우 같은 구조가 `.sessions/` 아래에 생기고 출력에 `STORAGE=sessions`가 표시되어야 하며, Git 저장소라면 `git status`에 `.sessions/`가 나타나지 않아야 합니다.
 2. 폴더 안에 `context.md`가 생성되었는지 확인 (`태그`, `핵심 요약 (TL;DR)` 포함; `--title-only`인 경우 생략)
 3. 스크립트 출력에서 대화 세션 제목 변경(`TITLE_UPDATED=ok`, `YY-MM-DD, <주제>`)이 성공했는지 확인

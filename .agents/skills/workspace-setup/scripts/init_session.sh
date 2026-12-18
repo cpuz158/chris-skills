@@ -2,6 +2,8 @@
 set -euo pipefail
 
 # Usage: init_session.sh "<topic>" [--title-only] [--category "<major-topic>"] [--date YYYY-MM-DD] [--date-format <preset>] [--root /path/to/workspace] [--tags "tag1,tag2"]
+#        init_session.sh --detect [--root /path/to/workspace]
+#        [--sessions | --no-sessions] [--gitignore]   (store sessions under .sessions/ and keep them out of Git)
 
 TOPIC=""
 CATEGORY=""
@@ -10,6 +12,9 @@ DATE_FORMAT="yy-mm-dd"
 ROOT_DIR="$(pwd)"
 TAGS_RAW=""
 TITLE_ONLY=false
+DETECT_ONLY=false
+SESSIONS_MODE="auto"   # auto | on | off
+IGNORE_VIA="exclude"   # exclude (.git/info/exclude) | gitignore (.gitignore)
 
 print_presets() {
   cat <<'EOF'
@@ -28,6 +33,22 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --title-only)
       TITLE_ONLY=true
+      shift
+      ;;
+    --detect)
+      DETECT_ONLY=true
+      shift
+      ;;
+    --sessions)
+      SESSIONS_MODE="on"
+      shift
+      ;;
+    --no-sessions)
+      SESSIONS_MODE="off"
+      shift
+      ;;
+    --gitignore)
+      IGNORE_VIA="gitignore"
       shift
       ;;
     --category|--group)
@@ -55,7 +76,8 @@ while [[ $# -gt 0 ]]; do
       shift 2
       ;;
     -h|--help)
-      echo "Usage: $0 \"<topic>\" [--title-only] [--category \"<major-topic>\"] [--date YYYY-MM-DD] [--date-format <preset>] [--root <dir>] [--tags \"tag1,tag2\"]"
+      echo "Usage: $0 \"<topic>\" [--title-only] [--category \"<major-topic>\"] [--date YYYY-MM-DD] [--date-format <preset>] [--root <dir>] [--tags \"tag1,tag2\"] [--sessions|--no-sessions] [--gitignore]"
+      echo "       $0 --detect [--root <dir>]"
       echo ""
       print_presets
       exit 0
@@ -70,6 +92,101 @@ while [[ $# -gt 0 ]]; do
       ;;
   esac
 done
+
+# ---------------------------------------------------------------------------
+# Project detection (source-code workspace vs. plain workspace)
+# ---------------------------------------------------------------------------
+detect_project() {
+  local root="$1" evidence=() marker src_count
+
+  PROJECT_KIND="plain"
+  GIT_REPO="no"
+  if git -C "$root" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    GIT_REPO="yes"
+  fi
+
+  for marker in package.json pyproject.toml setup.py requirements.txt go.mod Cargo.toml pom.xml \
+                build.gradle build.gradle.kts Gemfile composer.json CMakeLists.txt Makefile \
+                deno.json pubspec.yaml mix.exs tsconfig.json; do
+    [[ -e "${root}/${marker}" ]] && evidence+=("${marker}")
+  done
+  if compgen -G "${root}/*.sln" >/dev/null || compgen -G "${root}/*.csproj" >/dev/null; then
+    evidence+=("*.sln/*.csproj")
+  fi
+
+  src_count="$(find "$root" -maxdepth 3 \
+    \( -name node_modules -o -name .git -o -name .sessions -o -name .venv -o -name venv -o -name dist -o -name build \) -prune -o \
+    -type f \( -name '*.py' -o -name '*.js' -o -name '*.mjs' -o -name '*.ts' -o -name '*.tsx' -o -name '*.jsx' \
+      -o -name '*.go' -o -name '*.rs' -o -name '*.java' -o -name '*.kt' -o -name '*.c' -o -name '*.cc' \
+      -o -name '*.cpp' -o -name '*.h' -o -name '*.hpp' -o -name '*.cs' -o -name '*.rb' -o -name '*.php' \
+      -o -name '*.swift' -o -name '*.dart' \) -print 2>/dev/null | wc -l | tr -d ' ')"
+  if [[ "${src_count:-0}" -ge 3 ]]; then
+    evidence+=("source-files=${src_count}")
+  fi
+
+  if [[ ${#evidence[@]} -gt 0 ]]; then
+    PROJECT_KIND="source"
+  fi
+  PROJECT_EVIDENCE="$(IFS=,; echo "${evidence[*]:-}")"
+
+  # Setup is "initial" when this workspace has no workspace-setup session yet.
+  SETUP_STATE="initial"
+  if [[ -d "${root}/.sessions" ]]; then
+    SETUP_STATE="existing"
+  else
+    local found
+    found="$(find "$root" -maxdepth 3 \( -name node_modules -o -name .git \) -prune -o \
+      -type f -name context.md -print0 2>/dev/null \
+      | xargs -0 -r grep -l -F '**대화 ID**' 2>/dev/null || true)"
+    [[ -n "$found" ]] && SETUP_STATE="existing"
+  fi
+
+  SESSIONS_DIR_EXISTS="no"
+  [[ -d "${root}/.sessions" ]] && SESSIONS_DIR_EXISTS="yes"
+
+  NEEDS_STORAGE_DECISION="no"
+  if [[ "$SETUP_STATE" == "initial" && "$PROJECT_KIND" == "source" ]]; then
+    NEEDS_STORAGE_DECISION="yes"
+  fi
+}
+
+ensure_git_ignored() {
+  local root="$1"
+  GIT_IGNORE_STATUS="not-a-git-repo"
+  git -C "$root" rev-parse --is-inside-work-tree >/dev/null 2>&1 || return 0
+
+  if git -C "$root" check-ignore -q ".sessions/x" 2>/dev/null; then
+    GIT_IGNORE_STATUS="already-ignored"
+    return 0
+  fi
+
+  if [[ "$IGNORE_VIA" == "gitignore" ]]; then
+    local gi="${root}/.gitignore"
+    touch "$gi"
+    grep -qxF ".sessions/" "$gi" || printf '%s\n' ".sessions/" >> "$gi"
+    GIT_IGNORE_STATUS="added(.gitignore)"
+  else
+    local ex
+    ex="$(cd "$root" && git rev-parse --git-path info/exclude)"
+    [[ "$ex" == /* ]] || ex="${root}/${ex}"
+    mkdir -p "$(dirname "$ex")"
+    touch "$ex"
+    grep -qxF ".sessions/" "$ex" || printf '%s\n' ".sessions/" >> "$ex"
+    GIT_IGNORE_STATUS="added(.git/info/exclude)"
+  fi
+}
+
+if [[ "$DETECT_ONLY" == "true" ]]; then
+  detect_project "$ROOT_DIR"
+  echo "ROOT=${ROOT_DIR}"
+  echo "PROJECT_KIND=${PROJECT_KIND}"
+  echo "PROJECT_EVIDENCE=${PROJECT_EVIDENCE:-none}"
+  echo "GIT_REPO=${GIT_REPO}"
+  echo "SETUP_STATE=${SETUP_STATE}"
+  echo "SESSIONS_DIR_EXISTS=${SESSIONS_DIR_EXISTS}"
+  echo "NEEDS_STORAGE_DECISION=${NEEDS_STORAGE_DECISION}"
+  exit 0
+fi
 
 if [[ -z "$TOPIC" ]]; then
   echo "Error: topic is required." >&2
@@ -138,10 +255,27 @@ print(" ".join(f"#{t}" for t in seen))
 SESSION_NAME="${FORMATTED_DATE}, ${SAFE_TOPIC}"
 TITLE_NAME="${FORMATTED_DATE}, ${SAFE_TOPIC}"
 
+# Session storage: ".sessions/" (kept out of Git) or the workspace root.
+# auto = use ".sessions/" only when it already exists; --sessions/--no-sessions override.
+USE_SESSIONS=false
+case "$SESSIONS_MODE" in
+  on)   USE_SESSIONS=true ;;
+  off)  USE_SESSIONS=false ;;
+  auto) [[ -d "${ROOT_DIR}/.sessions" ]] && USE_SESSIONS=true ;;
+esac
+
+BASE_DIR="$ROOT_DIR"
+GIT_IGNORE_STATUS="skipped"
+if [[ "$USE_SESSIONS" == "true" && "$TITLE_ONLY" == "false" ]]; then
+  BASE_DIR="${ROOT_DIR}/.sessions"
+  mkdir -p "$BASE_DIR"
+  ensure_git_ignored "$ROOT_DIR"
+fi
+
 if [[ -n "$SAFE_CATEGORY" ]]; then
-  SESSION_DIR="${ROOT_DIR}/${SAFE_CATEGORY}/${SESSION_NAME}"
+  SESSION_DIR="${BASE_DIR}/${SAFE_CATEGORY}/${SESSION_NAME}"
 else
-  SESSION_DIR="${ROOT_DIR}/${MONTH_STR}/${SESSION_NAME}"
+  SESSION_DIR="${BASE_DIR}/${MONTH_STR}/${SESSION_NAME}"
 fi
 
 CONTEXT_FILE="${SESSION_DIR}/context.md"
@@ -244,5 +378,13 @@ if [[ "$TITLE_ONLY" == "true" ]]; then
 else
   echo "SESSION_DIR=${SESSION_DIR}"
   echo "CONTEXT_FILE=${CONTEXT_FILE} (${CONTEXT_STATUS})"
+fi
+if [[ "$TITLE_ONLY" == "false" ]]; then
+  if [[ "$USE_SESSIONS" == "true" ]]; then
+    echo "STORAGE=sessions"
+    echo "GIT_IGNORE=${GIT_IGNORE_STATUS}"
+  else
+    echo "STORAGE=root"
+  fi
 fi
 echo "TITLE_UPDATED=${TITLE_STATUS}"
