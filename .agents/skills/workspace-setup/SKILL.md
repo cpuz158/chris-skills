@@ -74,7 +74,7 @@ bash <스킬_폴더_경로>/scripts/init_session.sh "<주제>" --tags "태그1,�
 # 대주제 + 날짜 프리셋 지정
 bash <스킬_폴더_경로>/scripts/init_session.sh "<주제>" --category "<대주제>" --date-format yymmdd --tags "태그1,태그2"
 
-# 폴더·context.md 없이 대화 제목만 변경 (설정 점검 등 메타 작업용)
+# 폴더·context.md 없이 대화 제목만 변경 (가벼운 질문·단순 Q&A·설정 점검용)
 bash <스킬_폴더_경로>/scripts/init_session.sh "<주제>" --title-only
 
 # 소스코드 프로젝트: .sessions/ 에 저장하고 .gitignore 에 자동 추가 (1-1장 참고)
@@ -82,7 +82,7 @@ bash <스킬_폴더_경로>/scripts/init_session.sh "<주제>" --sessions
 ```
 
 선택 옵션:
-- `--title-only`: 세션 폴더와 `context.md`는 생성하지 않고, 현재 대화 제목(`ConversationService/UpdateConversation`)만 `<날짜>, <주제>`(기본 `yy-mm-dd`)로 변경합니다. 설정 점검이나 간단한 메타 작업처럼 로컬 폴더를 남길 필요가 없을 때 사용합니다.
+- `--title-only`: 세션 폴더와 `context.md`는 생성하지 않고, 현재 대화 제목(`ConversationService/UpdateConversation`)만 `<날짜>, <주제>`(기본 `yy-mm-dd`)로 변경합니다. 가벼운 질문, 단순 Q&A, 설정 점검처럼 로컬 폴더나 `context.md`를 남길 필요가 없을 때 사용합니다.
 - `--category "<대주제>"` (별칭 `--group`): 대주제 하위 폴더 `<대주제>/<날짜>, <주제>/`로 생성하고 `context.md`에 `대주제` 메타데이터를 기록
 - `--date-format <프리셋>`: 날짜 형식 프리셋 지정 (`yy-mm-dd`, `yyyy-mm-dd`, `yymmdd`, `yyyymmdd`, `mm-dd`, `yy.mm.dd`, `yyyy.mm.dd` / 기본값: `yy-mm-dd`)
 - `--detect`: 폴더를 만들지 않고 프로젝트 종류·Git 여부·초기 셋업 여부·저장 위치 확인 필요 여부(`NEEDS_STORAGE_DECISION`)만 출력 (1-1장)
@@ -101,6 +101,19 @@ bash <스킬_폴더_경로>/scripts/init_session.sh "<주제>" --sessions
 
 > [!NOTE]
 > 만약 샌드박스에서 `ConversationService` 로컬 HTTP 호출이 차단되면(`Port ... not allowed for HTTP` 또는 HTTP 403 등), `conversations` 스킬 안내에 따라 해당 호출만 샌드박스 밖에서 재실행하거나 사용자에게 알립니다.
+
+### 워크스페이스 `GEMINI.md` 권장 규칙
+
+매 대화마다 자동 실행되도록 워크스페이스 루트에 `GEMINI.md`를 둘 때는 아래 두 원칙을 함께 적는 것을 권장합니다.
+
+1. **날짜 표기 `yy-mm-dd` 통일**: 폴더(`YYYY-MM/YY-MM-DD, <주제>`)와 대화 제목(`YY-MM-DD, <주제>`)의 날짜 프리셋을 `yy-mm-dd`로 통일합니다.
+2. **가벼운 질문은 `--title-only` 활용**: 단순 Q&A, 짧은 확인, 설정 점검처럼 파일이나 `context.md`를 남길 필요가 없는 대화는 `--title-only`로 제목만 바꿉니다.
+
+```markdown
+1. 날짜 표기는 `yy-mm-dd`로 통일합니다(`--date-format yy-mm-dd`).
+2. 작업 대화는 `YYYY-MM/YY-MM-DD, <주제>` 폴더와 `context.md`를 만들고, 대화 제목을 `YY-MM-DD, <주제>`로 설정합니다.
+3. 가벼운 질문(단순 Q&A·짧은 확인·설정 점검)은 `--title-only`로 대화 제목만 설정합니다.
+```
 
 ## 3. 작업 산출물 및 컨텍스트 지속 저장 (`context.md`)
 

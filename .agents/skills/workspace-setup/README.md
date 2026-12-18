@@ -57,6 +57,19 @@ bash ~/.gemini/config/skills/workspace-setup/scripts/init_session.sh "<주제>" 
 
 대화창에서 `/workspace-setup`으로 직접 부르거나, 워크스페이스 루트의 `GEMINI.md`에 규칙을 적어 매 대화 첫 턴에 자동 실행할 수 있습니다.
 
+### `GEMINI.md` 권장 운영 규칙
+
+워크스페이스 루트의 `GEMINI.md`에 아래 두 가지를 함께 적어 두면 불필요한 폴더가 쌓이지 않습니다.
+
+- **날짜 표기 `yy-mm-dd` 통일**: 폴더(`YYYY-MM/YY-MM-DD, <주제>`)와 대화 제목(`YY-MM-DD, <주제>`)의 날짜 형식을 `yy-mm-dd`로 통일합니다.
+- **가벼운 질문은 `--title-only` 활용**: 단순 Q&A, 짧은 확인, 설정 점검처럼 파일이나 `context.md`를 남길 필요가 없는 대화는 `--title-only`로 제목만 맞춥니다.
+
+```markdown
+1. 날짜 표기는 `yy-mm-dd`로 통일합니다(`--date-format yy-mm-dd`).
+2. 작업 대화는 `YYYY-MM/YY-MM-DD, <주제>` 폴더와 `context.md`를 만들고, 대화 제목을 `YY-MM-DD, <주제>`로 설정합니다.
+3. 가벼운 질문(단순 Q&A·짧은 확인·설정 점검)은 `--title-only`로 대화 제목만 설정합니다.
+```
+
 ### 대화창에서 호출
 
 아래처럼 원하는 작업을 붙여서 요청합니다.
@@ -95,11 +108,11 @@ bash ~/.gemini/config/skills/workspace-setup/scripts/init_session.sh "<주제>" 
 # 대주제 폴더 + 날짜 프리셋 지정
 bash ~/.gemini/config/skills/workspace-setup/scripts/init_session.sh "<주제>" --category "<대주제>" --date-format yymmdd --tags "gcp,iam"
 
-# 폴더·context.md 없이 대화 제목만 변경 (설정 점검 등 메타 작업)
+# 폴더·context.md 없이 대화 제목만 변경 (가벼운 질문·단순 Q&A·설정 점검용)
 bash ~/.gemini/config/skills/workspace-setup/scripts/init_session.sh "<주제>" --title-only
 ```
 
-- `--title-only`: 세션 폴더와 `context.md`를 만들지 않고 현재 대화 제목만 `<날짜>, <주제>`로 바꿉니다.
+- `--title-only`: 세션 폴더와 `context.md`를 만들지 않고 현재 대화 제목만 `<날짜>, <주제>`(기본 `yy-mm-dd`)로 바꿉니다. 가벼운 질문, 단순 Q&A, 설정 점검처럼 로컬 폴더를 남길 필요가 없을 때 씁니다.
 - `--category "<대주제>"` (별칭 `--group`): `<대주제>/<날짜>, <주제>/` 경로에 폴더를 만듭니다.
 - `--date-format <프리셋>`: 위 표의 날짜 형식을 고릅니다.
 - `--detect`: 프로젝트 종류와 초기 셋업 여부만 출력하고 종료합니다.
