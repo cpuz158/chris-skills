@@ -40,7 +40,7 @@ bash ~/.gemini/config/skills/workspace-setup/scripts/init_session.sh "<주제>" 
 1. 입력한 세션 가운데 가장 마지막 날짜의 세션을 유지 대상으로 고릅니다.
 2. 나머지 세션의 산출물 파일과 `context.md` 내용(태그, 요약, 결정 사항, 진행 로그, 병합 출처)을 유지 대상에 합칩니다. 이름이 겹치는 파일은 `merged-assets/<원본폴더명>/` 아래에 보존합니다.
 3. `--topic`을 주면 유지 대상 폴더 이름과 대화 제목을 새 주제로 바꿉니다.
-4. 합치고 난 원본 폴더를 지웁니다. `--delete-conversations`를 함께 주면 원본 대화 세션도 삭제합니다. 현재 실행 중인 대화와 유지 대상 대화는 삭제하지 않습니다.
+4. 합치고 난 원본 폴더와 원본 대화 세션을 기본으로 함께 지웁니다. 현재 실행 중인 대화와 유지 대상 대화는 삭제하지 않으며, 대화를 남기고 싶으면 `--keep-conversations`를 줍니다.
 
 ### 세션 청소 (Clean)
 
@@ -115,12 +115,12 @@ bash ~/.gemini/config/skills/workspace-setup/scripts/init_session.sh "<주제>" 
 ```bash
 python3 ~/.gemini/config/skills/workspace-setup/scripts/merge_sessions.py \
   "2026-12/26-12-13, 주제A" "2026-12/26-12-16, 주제B" \
-  --topic "통합 주제" --delete-conversations
+  --topic "통합 주제"
 ```
 
 - `--dry-run`: 파일을 건드리지 않고 병합 계획만 출력합니다.
 - `--target <경로>`: 최신 날짜 자동 선택 대신 유지할 폴더를 직접 지정합니다.
-- `--delete-conversations`: 병합 원본 대화 세션도 Antigravity에서 함께 삭제합니다.
+- `--keep-conversations`: 병합 원본 대화 세션을 삭제하지 않고 Antigravity에 남깁니다(기본 동작은 원본 대화 세션까지 함께 삭제).
 
 세션 청소는 [scripts/clean_session.py](./scripts/clean_session.py)로 실행합니다.
 

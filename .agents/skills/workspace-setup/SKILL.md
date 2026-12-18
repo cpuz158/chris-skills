@@ -128,14 +128,14 @@ bash <스킬_폴더_경로>/scripts/init_session.sh "<주제>" --sessions
    python3 <스킬_폴더_경로>/scripts/merge_sessions.py \
      "<세션폴더1>" "<세션폴더2>" \
      [--topic "<통합된_새_주제>"] \
-     [--delete-conversations] \
+     [--keep-conversations] \
      [--dry-run]
    ```
    - 별도 `--target`을 지정하지 않으면 입력된 세션들 중 **가장 마지막(최신) 날짜**의 세션 폴더를 자동으로 유지 대상(target)으로 선택합니다.
    - 병합 대상(source) 폴더의 산출물 파일을 target 폴더로 복사(충돌 시 `merged-assets/<원본폴더명>/` 하위로 보존)합니다.
    - 각 세션의 태그·핵심 요약·목표·결정 사항·진행 로그·관련 파일·다음 단계를 target `context.md`에 통합하고, `병합된 세션 (Merged Sessions)` 섹션에 출처 이력을 남깁니다.
    - `--topic` 지정 시 target 폴더명과 대화 제목(`YY-MM-DD, <새 주제>`)을 함께 갱신합니다.
-   - 병합 완료 후 source 폴더를 삭제하고, `--delete-conversations` 옵션이 켜져 있으면 `ConversationService/DeleteConversation` API로 source 대화 세션도 함께 삭제합니다(현재 실행 중인 대화와 target 대화는 보호).
+   - 병합 완료 후 source 폴더와 source 대화 세션(`ConversationService/DeleteConversation`)을 **기본으로 함께 삭제**합니다(현재 실행 중인 대화와 target 대화는 보호하며, 대화를 남기려면 `--keep-conversations` 사용). 만약 샌드박스 차단으로 `SKIPPED_CONVS`에 `failed(...)`가 남으면 해당 `DeleteConversation` 호출만 샌드박스 밖에서 재실행합니다.
 3. **요약 다듬기**:
    - 스크립트 실행 직후 target `context.md`의 `핵심 요약 (TL;DR)`과 중복 항목을 깔끔하게 한 번 정리해 가독성을 높입니다.
 

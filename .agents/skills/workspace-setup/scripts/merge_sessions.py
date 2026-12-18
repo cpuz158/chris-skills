@@ -3,8 +3,9 @@
 
 Copies non-context artifacts, merges context.md content (tags, TL;DR, goals,
 decisions, progress logs, files, next steps, merged session provenance),
-deletes merged source folders, and optionally deletes merged source
-conversations via Antigravity ConversationService/DeleteConversation.
+deletes merged source folders, and deletes merged source conversations via
+Antigravity ConversationService/DeleteConversation by default (unless
+--keep-conversations is specified).
 """
 
 from __future__ import annotations
@@ -214,10 +215,16 @@ def main() -> int:
         "--topic",
         help="Optional new topic name for the merged target session (renames folder and updates title).",
     )
-    parser.add_argument(
+    conv_group = parser.add_mutually_exclusive_group()
+    conv_group.add_argument(
         "--delete-conversations",
         action="store_true",
-        help="Delete merged source conversations via Antigravity ConversationService/DeleteConversation.",
+        help="Delete merged source conversations via Antigravity ConversationService/DeleteConversation (default).",
+    )
+    conv_group.add_argument(
+        "--keep-conversations",
+        action="store_true",
+        help="Keep merged source conversations in Antigravity instead of deleting them.",
     )
     parser.add_argument(
         "--dry-run",
@@ -296,13 +303,15 @@ def main() -> int:
     )
     final_dir = target_dir.parent / final_session_name
 
+    delete_convs = not args.keep_conversations
+
     if args.dry_run:
         print(f"[DRY-RUN] TARGET_DIR={final_dir}")
         print(f"[DRY-RUN] TARGET_CONV_ID={target_conv_id or 'unknown'}")
         print(f"[DRY-RUN] TITLE_NAME={final_title_name}")
         for si in source_infos:
             print(f"[DRY-RUN] SOURCE_DIR={si['dir']} (conv_id={si['conv_id'] or 'unknown'})")
-        print(f"[DRY-RUN] DELETE_CONVERSATIONS={args.delete_conversations}")
+        print(f"[DRY-RUN] DELETE_CONVERSATIONS={delete_convs}")
         return 0
 
     # Rename target dir if --topic changed it
@@ -394,11 +403,11 @@ def main() -> int:
         shutil.rmtree(si["dir"])
         deleted_dirs.append(str(si["dir"]))
 
-    # Delete source conversations if requested
+    # Delete source conversations by default unless --keep-conversations is set
     current_conv_id = os.environ.get("ANTIGRAVITY_CONVERSATION_ID", "")
     deleted_convs: List[str] = []
     skipped_convs: List[str] = []
-    if args.delete_conversations:
+    if delete_convs:
         for si in source_infos:
             cid = si["conv_id"]
             if not cid:
