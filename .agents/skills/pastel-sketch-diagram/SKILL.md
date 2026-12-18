@@ -4,12 +4,12 @@ description: >-
   Converts technical documents, notes, market analyses, architectures, workflows,
   or concepts into publication-ready 16:9 hand-drawn colored-pencil and soft-pastel
   sketchnote infographics. Analyzes content structure, selects from 10 visual layout
-  archetypes, asks the user to choose Light vs. Dark paper grounds and label
-  language (Korean, English, or Mixed Korean & English) when unspecified, composes
-  an open-ended color theme across any hue, harmony, or pigment richness, and
-  generates clean diagrams with crisp icons and legible typography. Use whenever
-  the user asks to draw, visualize, or illustrate a context as a pastel pencil
-  sketch diagram or sketchnote infographic.
+  archetypes, asks the user to choose a background mode (Light paper, Dark paper,
+  Pure White, or Pure Black) and label language (Korean, English, or Mixed Korean &
+  English) when unspecified, composes an open-ended color theme across any hue,
+  harmony, or pigment richness, and generates clean diagrams with crisp icons and
+  legible typography. Use whenever the user asks to draw, visualize, or illustrate
+  a context as a pastel pencil sketch diagram or sketchnote infographic.
 ---
 
 # Pastel Sketch Diagram
@@ -31,23 +31,25 @@ Extract a compact blueprint from the user's context:
 1. **Headline**: 1 concise title + optional 1-line subtitle.
 2. **Fact Anchors**: Exact numbers, dates, and terms that must appear verbatim.
 3. **Layout Archetype**: Pick 1 of the 10 archetypes from [references/layouts.md](./references/layouts.md) matching the content structure.
-4. **Aspect & Stated Preferences**: Default **16:9 landscape** (`9:16` or `1:1` if requested). Note whether the user already specified **background mode** (Light/Dark) or **label language** (`ko`, `en`, or `ko+en`).
+4. **Aspect & Stated Preferences**: Default **16:9 landscape** (`9:16` or `1:1` if requested). Note whether the user already specified **background mode** (Light/Dark/White/Black) or **label language** (`ko`, `en`, or `ko+en`).
 
 ### Step 2: Confirm Missing Choices, Then Compose Color Theme
 Read [references/layouts.md](./references/layouts.md) and [references/style-guide.md](./references/style-guide.md).
 
 #### Mandatory Pre-Generation Gate (Single `ask_question` Call)
-Never guess randomly between Light vs. Dark grounds or assume label language when unspecified. Ask **all missing items in one `ask_question` call** (in the user's language):
+Never guess randomly between background modes or assume label language when unspecified. Ask **all missing items in one `ask_question` call** (in the user's language):
 1. **Background Mode** (if unspecified):
    - `(Recommended)` Light background (Cream, Ivory, Tinted Pastel, or Warm Kraft paper + dark ink)
    - Dark background (Slate Chalkboard, Deep Blueprint Navy, Charcoal, or Dark Forest + luminous chalk ink)
+   - White / 화이트 background (Pure White `#FFFFFF` clean studio ground + crisp dark ink — seamless for white docs/slides)
+   - Black / 블랙 background (Pure Black `#000000` / Obsidian Matte ground + bright luminous chalk ink — high-contrast dark mode/keynotes)
 2. **Label Language** (if unspecified):
    - **한글 (Korean)**, **영어 (English)**, or **한글 + 영어 혼용 (Mixed Korean & English)** — mark `(Recommended)` on the single best fit for the source content.
 
-Skip any item already specified (e.g., `"다크 칠판"`, `"크래프트"`, `"영어로"`, `"한영 혼용"`, hex ground) or explicitly delegated (`"알아서 골라줘"`). If the user explicitly asks to explore directions, include 2–3 distinct `Layout × Color Theme` options in the same prompt.
+Skip any item already specified (e.g., `"화이트"`, `"블랙"`, `"흰 배경"`, `"검은 배경"`, `"다크 칠판"`, `"크래프트"`, `"영어로"`, `"한영 혼용"`, hex ground) or explicitly delegated (`"알아서 골라줘"`). If the user explicitly asks to explore directions, include 2–3 distinct `Layout × Color Theme` options in the same prompt.
 
 #### Theme Composition
-Honor user-specified colors/mood/hex codes first. Otherwise compose a fresh theme inside the chosen Light/Dark mode using Axes A–C and the 12 mode-tagged seeds in [references/style-guide.md](./references/style-guide.md).
+Honor user-specified colors/mood/hex codes first. Otherwise compose a fresh theme inside the chosen Light/Dark/White/Black mode using Axes A–C and the 14 mode-tagged seeds in [references/style-guide.md](./references/style-guide.md).
 
 ### Step 3: Build Visual Spec
 - **Focal Anchor**: Define 1 clear centerpiece matching the layout.
@@ -58,7 +60,7 @@ Honor user-specified colors/mood/hex codes first. Otherwise compose a fresh them
 Invoke `image-generator` with English art-direction instructions and double-quoted exact rendered text labels:
 
 ```text
-Create a clean, publication-ready <ASPECT_RATIO, default 16:9 widescreen> hand-drawn sketchnote infographic on <PAPER_TONE> textured drawing paper (<PAPER_HEX>).
+Create a clean, publication-ready <ASPECT_RATIO, default 16:9 widescreen> hand-drawn sketchnote infographic on <PAPER_TONE_AND_SURFACE, e.g. "warm cream textured drawing paper (#FAF6EE)" | "clean pure white (#FFFFFF) background" | "solid matte pure black (#000000) background">.
 
 Art Style & Texture:
 - <PIGMENT_AND_TEXTURE_PRESET from style-guide.md Axis C> editorial sketchnote style: visible fine drawing-paper tooth/grain, authentic hand-shaded pigment washes, and organic colored-pencil or chalk stroke character.

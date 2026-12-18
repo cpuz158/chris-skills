@@ -5,10 +5,10 @@ Open dry-media color system, texture presets, icon vocabulary, and typography gu
 ## 1. Open Color Theme System
 
 ### Priority Rule: Honor User Color Requests First
-When the user specifies colors, hex codes, moods, seasons, or brand palettes (e.g., `"에메랄드와 골드"`, `"다크 칠판"`, `"말차 라떼"`, `#005F73` + `#EE9B00`), build the palette directly around that request and translate digital hex codes into matte colored-pencil or chalk-pastel pigment tones.
+When the user specifies colors, hex codes, moods, seasons, or brand palettes (e.g., `"화이트"`, `"블랙"`, `"에메랄드와 골드"`, `"다크 칠판"`, `"말차 라떼"`, `#005F73` + `#EE9B00`), build the palette directly around that request and translate digital hex codes into matte colored-pencil or chalk-pastel pigment tones.
 
 ### Axis A: Paper Canvas & Ink Ground Pairs
-Pair Light papers with dark ink and Dark papers with luminous light ink.
+Pair Light/White grounds with dark ink and Dark/Black grounds with luminous light ink.
 
 | Mode | Ground Family | Paper Canvas Options | Matching Ink / Outlines | Inner Card / Label Surface |
 | :--- | :--- | :--- | :--- | :--- |
@@ -16,6 +16,8 @@ Pair Light papers with dark ink and Dark papers with luminous light ink.
 | **Light** | **Tinted Pastel Paper** | Pale Blush (`#FAF2EF`), Cool Mist (`#F2F6FA`), Soft Mint (`#F2F8F4`), Lavender Fog (`#F5F2FA`), Butter (`#FBF7E8`) | Charcoal (`#2C2C2C`), Deep Navy (`#233044`), Plum Charcoal (`#35293A`) | Pure Warm White (`#FDFCF9`) |
 | **Light** | **Organic Kraft & Sand** | Warm Kraft (`#EFE4D2`), Oatmeal (`#EDE6DA`), Soft Linen (`#F2ECE1`) | Deep Espresso (`#2E221B`), Dark Walnut (`#362921`) | Cream Card (`#FAF5EB`) or Open Paper |
 | **Dark** | **Dark Chalkboard & Blueprint** | Slate Chalkboard (`#232B32`), Deep Blueprint Navy (`#1A273B`), Charcoal Matte (`#252528`), Deep Forest Slate (`#1E2D28`) | Chalk White (`#F4F1EA`), Soft Cream Chalk (`#EDE8DC`) | Subtle Dark Tint (`#2D3741` / `#22334D`) with chalk border |
+| **White** | **Pure White (화이트)** | Pure White (`#FFFFFF`), Bright Studio White (`#FCFCFC`) | Crisp Charcoal (`#1F2328`), Jet Ink (`#111111`) | Pure White (`#FFFFFF`) or Ultra-Light Tint (`#F7F8FA`) with crisp outline |
+| **Black** | **Pure Black (블랙)** | Pure Black (`#000000`), Obsidian Matte Black (`#0A0A0C`) | Pure Chalk White (`#FFFFFF`), Bright Snow Chalk (`#F5F5F7`) | Solid Black (`#000000`) or Deep Matte Surface (`#141416`) with crisp chalk outline |
 
 ### Axis B: Color Harmony Recipes (2–5 Colors)
 1. **Monochrome Tonal**: 1 hue across 3–4 lightness steps (Deep Cobalt `#4A78B5`, Sky `#8EB6E6`, Ice Blue `#C9E0F7`).
@@ -29,8 +31,10 @@ Pair Light papers with dark ink and Dark papers with luminous light ink.
 - **Airy Soft Pastel (Light default)**: `subtle colored pencil grain and soft chalk pastel wash fills, crisp organic hand-drawn outlines, light drawing-paper tooth`
 - **Rich Colored-Pencil (Light vibrant)**: `visible colored pencil hatching and rich matte pigment layering, warm textured sketchbook paper tooth, expressive hand-drawn ink linework`
 - **Luminous Chalk-on-Dark (Dark)**: `soft luminous chalk pastel dust and colored chalk strokes on dark matte textured chalkboard paper, crisp hand-lettered white chalk outlines`
+- **Clean White Sketchnote (White)**: `crisp colored-pencil hatching and soft matte pastel wash fills on a clean pure white (#FFFFFF) background with no beige or gray paper tint, keeping authentic hand-drawn ink outlines and dry-media pigment texture on all illustrations`
+- **High-Contrast Chalk-on-Black (Black)**: `vivid luminous chalk pastel and bright colored-pencil strokes on a solid matte pure black (#000000) background, crisp pure white chalk outlines and high-contrast hand-lettered typography`
 
-### Inspiration Seed Library (12 Starting Points — Filtered by Light / Dark Mode)
+### Inspiration Seed Library (14 Starting Points — Filtered by Light / Dark / White / Black Mode)
 Use any seed matching the chosen mode as-is, swap hues, or invent a new palette from Axes A–C:
 
 | Seed Theme | Mode | Ground | Palette Colors | Good For |
@@ -47,6 +51,8 @@ Use any seed matching the chosen mode as-is, swap hues, or invent a new palette 
 | **10. Ink & Vermilion Spot** | Light | Warm Cream (`#FAF6EE`) | Vermilion Pencil (`#E05A47`), Warm Gray Wash (`#D8D2C7`), Soft Slate (`#9BA8B4`) | Sharp comparisons, audits, key takeaways |
 | **11. Chalkboard Mint & Coral** | Dark | Slate Chalkboard (`#232B32`) | Luminous Mint (`#98E2C6`), Chalk Lemon (`#F9E48E`), Coral Chalk (`#F6A6A6`), Sky Chalk (`#9AD1F5`) | Developer talks, dark-mode decks, coding |
 | **12. Blueprint Indigo & Gold** | Dark | Deep Blueprint (`#1A273B`) | Chalk Cyan (`#89D2F5`), Warm Gold Chalk (`#F6CE72`), Soft Lavender (`#C9B6F2`), Chalk White (`#F4F1EA`) | System blueprints, infra, technical deep dives |
+| **13. Pure White Studio Pastel** | White | Pure White (`#FFFFFF`) | Sky Blue (`#7FB3E6`), Coral Peach (`#F29A86`), Mint Sage (`#86CCA8`), Butter Gold (`#F5D06B`) | Clean white docs, Notion, slides, seamless blog embeds |
+| **14. Pure Black Chalk Pop** | Black | Pure Black (`#000000`) | Bright Mint Chalk (`#8CE8C8`), Warm Lemon Chalk (`#FFE47A`), Soft Coral Chalk (`#FF9B9B`), Ice Sky Chalk (`#8FD3FF`) | Pure black slides, OLED dark mode, high-contrast keynotes |
 
 ## 2. Icon Vocabulary (Simple 3–6 Stroke Line Icons)
 
