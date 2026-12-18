@@ -12,7 +12,7 @@ Choose the layout that best matches the **underlying information structure** of 
 
 ## 2. `linear-progression` (Timelines, Pipelines, Step-by-Step)
 - **Best For**: Workflows, CI/CD, historical evolution, 3–4 stage lifecycles.
-- **Visual Blueprint**: Left-to-right sequential stages (3 or 4 stages max) with pastel top header banners, stacked rounded sub-cards, and thick hand-drawn charcoal arrows bridging stages (`Stage 1 → Stage 2 → Stage 3`).
+- **Visual Blueprint**: Left-to-right sequential stages (3 or 4 stages max) with colored top header banners, stacked rounded sub-cards, and thick hand-drawn ink arrows bridging stages (`Stage 1 → Stage 2 → Stage 3`).
 - **Focal Anchor**: Bold stage numbers + distinct pastel color progression from cool to warm across stages.
 - **Connections**: Thick horizontal arrows between stages; thin downward arrows inside stages.
 
@@ -24,7 +24,7 @@ Choose the layout that best matches the **underlying information structure** of 
 
 ## 4. `binary-comparison` (A vs B, Before/After, Pros/Cons)
 - **Best For**: Contrasting two options, old vs. new paradigms, bull vs. bear cases, myth vs. reality.
-- **Visual Blueprint**: Clean vertical split down the center (dashed charcoal divider or central `VS` / `→` badge). Left panel in a cool pastel tone, right panel in a warm pastel tone, with 3–4 aligned row pairs for instant scanning.
+- **Visual Blueprint**: Clean vertical split down the center (dashed ink divider or central `VS` / `→` badge). Left panel in a cool tone, right panel in a warm tone, with 3–4 aligned row pairs for instant scanning.
 - **Focal Anchor**: Contrasting header icons and a bottom synthesis takeaway bar spanning full width.
 - **Connections**: Aligned horizontal comparison pairs or transformation arrows (`Before → After`).
 
@@ -60,7 +60,7 @@ Choose the layout that best matches the **underlying information structure** of 
 
 ## 10. `venn-diagram` (Overlapping Concepts & Sweet Spots)
 - **Best For**: Trade-offs, cross-functional intersections, positioning ("Where X, Y, and Z meet").
-- **Visual Blueprint**: 2 or 3 large translucent chalk-pastel overlapping circles with crisp charcoal pencil outlines and a highlighted center intersection badge.
+- **Visual Blueprint**: 2 or 3 large translucent dry-media overlapping circles with crisp ink outlines and a highlighted center intersection badge.
 - **Focal Anchor**: The central overlapping "sweet spot" labeled with a subtle star or bold hand-lettered callout.
 - **Connections**: Short pointer callout lines if text needs breathing room outside small overlaps.
 
