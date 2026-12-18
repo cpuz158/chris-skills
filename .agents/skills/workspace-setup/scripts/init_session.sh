@@ -3,7 +3,7 @@ set -euo pipefail
 
 # Usage: init_session.sh "<topic>" [--title-only] [--category "<major-topic>"] [--date YYYY-MM-DD] [--date-format <preset>] [--root /path/to/workspace] [--tags "tag1,tag2"]
 #        init_session.sh --detect [--root /path/to/workspace]
-#        [--sessions | --no-sessions] [--gitignore]   (store sessions under .sessions/ and keep them out of Git)
+#        [--sessions | --no-sessions] [--gitignore | --git-exclude]   (store sessions under .sessions/ and add to .gitignore by default)
 
 TOPIC=""
 CATEGORY=""
@@ -14,7 +14,7 @@ TAGS_RAW=""
 TITLE_ONLY=false
 DETECT_ONLY=false
 SESSIONS_MODE="auto"   # auto | on | off
-IGNORE_VIA="exclude"   # exclude (.git/info/exclude) | gitignore (.gitignore)
+IGNORE_VIA="gitignore" # gitignore (.gitignore) | exclude (.git/info/exclude)
 
 print_presets() {
   cat <<'EOF'
@@ -51,6 +51,10 @@ while [[ $# -gt 0 ]]; do
       IGNORE_VIA="gitignore"
       shift
       ;;
+    --git-exclude)
+      IGNORE_VIA="exclude"
+      shift
+      ;;
     --category|--group)
       CATEGORY="$2"
       shift 2
@@ -76,7 +80,7 @@ while [[ $# -gt 0 ]]; do
       shift 2
       ;;
     -h|--help)
-      echo "Usage: $0 \"<topic>\" [--title-only] [--category \"<major-topic>\"] [--date YYYY-MM-DD] [--date-format <preset>] [--root <dir>] [--tags \"tag1,tag2\"] [--sessions|--no-sessions] [--gitignore]"
+      echo "Usage: $0 \"<topic>\" [--title-only] [--category \"<major-topic>\"] [--date YYYY-MM-DD] [--date-format <preset>] [--root <dir>] [--tags \"tag1,tag2\"] [--sessions|--no-sessions] [--gitignore|--git-exclude]"
       echo "       $0 --detect [--root <dir>]"
       echo ""
       print_presets
@@ -150,6 +154,16 @@ detect_project() {
   fi
 }
 
+append_ignore_line() {
+  local file="$1" line="$2"
+  touch "$file"
+  grep -qxF "$line" "$file" && return 0
+  if [[ -s "$file" && -n "$(tail -c 1 "$file" 2>/dev/null || true)" ]]; then
+    printf '\n' >> "$file"
+  fi
+  printf '%s\n' "$line" >> "$file"
+}
+
 ensure_git_ignored() {
   local root="$1"
   GIT_IGNORE_STATUS="not-a-git-repo"
@@ -161,17 +175,14 @@ ensure_git_ignored() {
   fi
 
   if [[ "$IGNORE_VIA" == "gitignore" ]]; then
-    local gi="${root}/.gitignore"
-    touch "$gi"
-    grep -qxF ".sessions/" "$gi" || printf '%s\n' ".sessions/" >> "$gi"
+    append_ignore_line "${root}/.gitignore" ".sessions/"
     GIT_IGNORE_STATUS="added(.gitignore)"
   else
     local ex
     ex="$(cd "$root" && git rev-parse --git-path info/exclude)"
     [[ "$ex" == /* ]] || ex="${root}/${ex}"
     mkdir -p "$(dirname "$ex")"
-    touch "$ex"
-    grep -qxF ".sessions/" "$ex" || printf '%s\n' ".sessions/" >> "$ex"
+    append_ignore_line "$ex" ".sessions/"
     GIT_IGNORE_STATUS="added(.git/info/exclude)"
   fi
 }

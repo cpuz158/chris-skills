@@ -22,8 +22,8 @@
 
 소스코드 프로젝트에서는 대화 기록(`context.md`)이 커밋에 섞이기 쉽습니다. 초기 셋업 때 소스코드 프로젝트(`package.json`, `pyproject.toml`, `go.mod` 등의 매니페스트 또는 소스 파일 3개 이상)를 감지하면 에이전트가 저장 위치를 한 번 되묻습니다.
 
-- **`.sessions/`에 저장 + Git 제외(권장)**: 기록을 `.sessions/` 아래에 모으고 `.git/info/exclude`에 등록합니다. 저장소 파일은 바뀌지 않습니다.
-- **`.sessions/` + `.gitignore`**: 팀과 제외 규칙을 공유하고 싶을 때 선택합니다.
+- **`.sessions/`에 저장 + `.gitignore` 추가(권장)**: 기록을 `.sessions/` 아래에 모으고 `.gitignore`에 `.sessions/`를 자동 추가합니다.
+- **`.sessions/` + 로컬 Git 제외(`.git/info/exclude`)**: `.gitignore`를 건드리지 않고 내 로컬에서만 제외하고 싶을 때 선택합니다(`--git-exclude`).
 - **루트에 저장**: 기존 방식입니다.
 
 한 번 정하면 다시 묻지 않습니다. `.sessions/`가 있으면 이후 세션은 자동으로 거기에 저장되고, `merge`와 `clean`도 `.sessions/`를 함께 탐색합니다.
@@ -103,8 +103,8 @@ bash ~/.gemini/config/skills/workspace-setup/scripts/init_session.sh "<주제>" 
 - `--category "<대주제>"` (별칭 `--group`): `<대주제>/<날짜>, <주제>/` 경로에 폴더를 만듭니다.
 - `--date-format <프리셋>`: 위 표의 날짜 형식을 고릅니다.
 - `--detect`: 프로젝트 종류와 초기 셋업 여부만 출력하고 종료합니다.
-- `--sessions` / `--no-sessions`: 세션을 `.sessions/`에 저장 / 루트에 저장하도록 강제합니다.
-- `--gitignore`: `.sessions/`를 `.git/info/exclude` 대신 `.gitignore`에 추가합니다.
+- `--sessions` / `--no-sessions`: 세션을 `.sessions/`에 저장 / 루트에 저장하도록 강제합니다. Git 저장소에서는 기본적으로 `.gitignore`에 `.sessions/`를 자동 추가합니다.
+- `--git-exclude`: `.sessions/`를 `.gitignore` 대신 `.git/info/exclude`에 추가합니다(`--gitignore`는 기본 동작 명시용).
 - `--list-date-formats`: 지원하는 날짜 프리셋 목록을 출력합니다.
 - `--date YYYY-MM-DD`: 오늘 날짜 대신 원하는 날짜를 지정합니다.
 - `--root <경로>`: 현재 디렉터리 대신 기준 워크스페이스 경로를 지정합니다.

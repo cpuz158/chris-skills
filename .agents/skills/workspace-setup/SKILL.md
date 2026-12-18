@@ -51,12 +51,12 @@ description: >-
    - `PROJECT_KIND=source`: `package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `pom.xml` 등 빌드·매니페스트 파일이 있거나 소스 파일(`.py`, `.ts`, `.go`, `.rs` 등)이 3개 이상일 때
    - `SETUP_STATE=initial`: 이 워크스페이스에 이전 세션 폴더(`context.md`)나 `.sessions/`가 아직 없을 때
 2. **되묻기**: `NEEDS_STORAGE_DECISION=yes`일 때만 `ask_question`으로 사용자에게 묻습니다. 근거(`PROJECT_EVIDENCE`)와 Git 여부(`GIT_REPO`)를 질문에 함께 알려 줍니다.
-   - **(권장) `.sessions/`에 저장하고 Git에서 제외**: 대화 기록이 `.sessions/` 아래에 쌓이고 Git 추적에서 빠집니다. (`GIT_REPO=yes`일 때만 제외 설정)
-   - **`.sessions/`에 저장하고 `.gitignore`에 추가**: 팀과 같은 제외 규칙을 공유하려는 경우
+   - **(권장) `.sessions/`에 저장하고 `.gitignore`에 추가**: 대화 기록이 `.sessions/` 아래에 쌓이고 `.gitignore`에 `.sessions/`를 자동 추가합니다. (`GIT_REPO=yes`일 때만 추가)
+   - **`.sessions/`에 저장하고 로컬에서만 Git 제외 (`.git/info/exclude`)**: `.gitignore` 파일을 건드리지 않고 내 로컬에서만 제외하려는 경우
    - **기존 방식대로 루트에 저장**: `YYYY-MM/` 폴더를 워크스페이스 루트에 만듭니다.
 3. **선택 반영**: 세션 초기화(2장)에서 선택에 맞는 옵션을 붙입니다.
-   - `.sessions/` + Git 로컬 제외 → `--sessions` (`.git/info/exclude`에 `.sessions/` 추가, 저장소 파일은 수정되지 않음)
-   - `.sessions/` + `.gitignore` → `--sessions --gitignore`
+   - `.sessions/` + `.gitignore` (기본값) → `--sessions` (`.gitignore`에 `.sessions/` 자동 추가)
+   - `.sessions/` + 로컬 제외 → `--sessions --git-exclude` (`.git/info/exclude`에 `.sessions/` 추가, 저장소 파일은 수정되지 않음)
    - 루트 저장 → `--no-sessions`
 4. **이후 세션**: `.sessions/`가 이미 있으면 옵션 없이도 자동으로 `.sessions/` 아래에 저장하고 다시 묻지 않습니다. 루트 저장을 선택한 경우에는 첫 세션 폴더가 만들어지므로 `SETUP_STATE=existing`이 되어 다시 묻지 않습니다.
 5. `PROJECT_KIND=plain`이거나 `NEEDS_STORAGE_DECISION=no`이면 질문 없이 기존 방식으로 진행합니다.
@@ -77,7 +77,7 @@ bash <스킬_폴더_경로>/scripts/init_session.sh "<주제>" --category "<대�
 # 폴더·context.md 없이 대화 제목만 변경 (설정 점검 등 메타 작업용)
 bash <스킬_폴더_경로>/scripts/init_session.sh "<주제>" --title-only
 
-# 소스코드 프로젝트: .sessions/ 에 저장하고 Git에서 제외 (1-1장 참고)
+# 소스코드 프로젝트: .sessions/ 에 저장하고 .gitignore 에 자동 추가 (1-1장 참고)
 bash <스킬_폴더_경로>/scripts/init_session.sh "<주제>" --sessions
 ```
 
@@ -86,8 +86,8 @@ bash <스킬_폴더_경로>/scripts/init_session.sh "<주제>" --sessions
 - `--category "<대주제>"` (별칭 `--group`): 대주제 하위 폴더 `<대주제>/<날짜>, <주제>/`로 생성하고 `context.md`에 `대주제` 메타데이터를 기록
 - `--date-format <프리셋>`: 날짜 형식 프리셋 지정 (`yy-mm-dd`, `yyyy-mm-dd`, `yymmdd`, `yyyymmdd`, `mm-dd`, `yy.mm.dd`, `yyyy.mm.dd` / 기본값: `yy-mm-dd`)
 - `--detect`: 폴더를 만들지 않고 프로젝트 종류·Git 여부·초기 셋업 여부·저장 위치 확인 필요 여부(`NEEDS_STORAGE_DECISION`)만 출력 (1-1장)
-- `--sessions` / `--no-sessions`: 세션을 `.sessions/` 아래에 저장 / 루트에 저장하도록 강제. 미지정(auto)이면 `.sessions/`가 이미 있을 때만 `.sessions/`를 사용
-- `--gitignore`: `--sessions`와 함께 쓰면 `.git/info/exclude` 대신 `.gitignore`에 `.sessions/`를 추가 (이미 제외돼 있으면 건드리지 않음)
+- `--sessions` / `--no-sessions`: 세션을 `.sessions/` 아래에 저장 / 루트에 저장하도록 강제. 미지정(auto)이면 `.sessions/`가 이미 있을 때만 `.sessions/`를 사용. Git 저장소에서 `.sessions/`를 쓸 때는 기본적으로 `.gitignore`에 `.sessions/`를 자동 추가(이미 제외돼 있으면 건드리지 않음)
+- `--git-exclude`: `--sessions`와 함께 쓰면 `.gitignore` 대신 `.git/info/exclude`에 `.sessions/`를 추가 (저장소 파일 미수정, `--gitignore`는 기본 동작 명시용)
 - `--list-date-formats`: 사용 가능한 날짜 프리셋 목록 출력
 - `--date YYYY-MM-DD`: 날짜를 직접 지정해야 할 때 사용 (기본값: 로컬 오늘 날짜)
 - `--root <경로>`: 폴더를 생성할 기준 경로 (기본값: 현재 워크스페이스 루트)
