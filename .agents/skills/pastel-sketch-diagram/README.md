@@ -10,20 +10,13 @@
 
 ## 주요 기능
 
-### 내용에 맞춰 고르는 10가지 레이아웃
+### 내용에 맞춰 고르는 18가지 레이아웃
 
-모든 내용을 같은 3단 상자에 넣지 않습니다. 글의 구조에 따라 [references/layouts.md](./references/layouts.md)의 10가지 배치 가운데 하나를 고릅니다.
+모든 내용을 같은 3단 상자에 넣지 않습니다. 글의 구조에 따라 [references/layouts.md](./references/layouts.md)의 18가지 배치 가운데 하나를 고릅니다.
 
-- `bento-grid`: 여러 주제를 카드 크기 차이로 묶어 보여 주는 요약판
-- `linear-progression`: 왼쪽에서 오른쪽으로 이어지는 단계별 흐름도
-- `hub-spoke`: 가운데 핵심 주제를 두고 관련 기능을 사방으로 펼치는 구조
-- `binary-comparison`: A와 B, 전과 후, 장단점을 좌우로 비교하는 구성
-- `circular-flow`: 반복되는 순환 구조나 피드백 루프
-- `bridge`: 현재 문제에서 목표 상태로 건너가는 해결 구조
-- `hierarchical-layers`: 기반 기술부터 상위 단계까지 쌓아 올리는 계층 구조
-- `iceberg`: 수면 위의 현상과 수면 아래 숨은 원인을 나누는 빙산 구조
-- `winding-roadmap`: 구불구불한 길 위에 일정과 마일스톤을 배치하는 로드맵
-- `venn-diagram`: 두세 가지 개념이 겹치는 교집합을 강조하는 벤 다이어그램
+- **요약·구조**: `bento-grid`(다주제 요약판), `hub-spoke`(중심 허브와 기능 확장), `hierarchical-layers`(계층·피라미드), `tree-branching`(분류·의사결정 트리), `structural-breakdown`(분해도·해부도), `dashboard`(KPI 지표 보드)
+- **흐름·여정**: `linear-progression`(단계별 흐름도), `circular-flow`(순환·피드백 루프), `winding-roadmap`(일정·마일스톤 로드맵), `funnel`(전환·필터링 퍼널), `story-mountain`(기승전결 스토리 아크)
+- **비교·분석·해결**: `binary-comparison`(A vs B / 전후 비교), `comparison-matrix`(3개 이상 다요소 비교표), `quadrant-matrix`(2×2 사분면·우선순위·SWOT), `venn-diagram`(교집합 벤 다이어그램), `bridge`(문제→해결 연결), `iceberg`(표면 현상 vs 숨은 원인), `fishbone`(피시본·이시카와 원인 분석)
 
 ### 배경과 언어 사전 선택, 3축 색상 조합
 
@@ -84,6 +77,6 @@
 
 - [SKILL.md](./SKILL.md): Antigravity 에이전트 5단계 시각화 지침
 - [README.md](./README.md): 사람용 소개 문서
-- [references/layouts.md](./references/layouts.md): 10가지 레이아웃 설명과 선택 기준표
+- [references/layouts.md](./references/layouts.md): 18가지 레이아웃 설명과 선택 기준표
 - [references/style-guide.md](./references/style-guide.md): 3축 색상 시스템, 14종 영감 시드, 질감과 아이콘 가이드
 - [assets/overview.jpg](./assets/overview.jpg): 스킬 핵심 기능 개요 이미지

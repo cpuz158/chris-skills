@@ -1,4 +1,4 @@
-# Pastel Sketch Diagram — Layout Gallery (10 Archetypes)
+# Pastel Sketch Diagram — Layout Gallery (18 Archetypes)
 
 Choose the layout that best matches the **underlying information structure** of the user's content. Never force every topic into a 3-column box list—pick a structural blueprint with clear visual hierarchy, focal anchors, and organic spatial rhythm.
 
@@ -64,6 +64,54 @@ Choose the layout that best matches the **underlying information structure** of 
 - **Focal Anchor**: The central overlapping "sweet spot" labeled with a subtle star or bold hand-lettered callout.
 - **Connections**: Short pointer callout lines if text needs breathing room outside small overlaps.
 
+## 11. `funnel` (Conversion, Filtering, Narrowing Stages)
+- **Best For**: Marketing/sales funnels, hiring pipelines, data filtering, user onboarding drop-off.
+- **Visual Blueprint**: Wide-top to narrow-bottom (or left-to-right tapering) segmented trapezoid/funnel divided into 3–5 horizontal pastel bands with crisp ink outlines and side metric/label callouts.
+- **Focal Anchor**: The tapering funnel silhouette with bold conversion rates or stage counts aligned cleanly along each tier.
+- **Connections**: Downward flow arrows inside or alongside the funnel plus short horizontal callout ticks to side notes.
+
+## 12. `fishbone` (Ishikawa Root-Cause Analysis)
+- **Best For**: Incident postmortems, root-cause analysis (RCA), quality bottlenecks, multi-factor problem diagnosis.
+- **Visual Blueprint**: A bold horizontal central spine pointing right toward a framed "Effect / Problem" head card, with 4–6 angled diagonal category ribs branching above and below the spine, each holding 2–3 short sub-cause twigs.
+- **Focal Anchor**: The central spine + highlighted right-hand problem/effect head node.
+- **Connections**: Diagonal category bones converging cleanly into the main horizontal arrow toward the problem head.
+
+## 13. `quadrant-matrix` (2×2 Positioning, Priority, SWOT)
+- **Best For**: Priority matrices (Impact × Effort, Urgent × Important), market positioning, risk assessment, SWOT analysis.
+- **Visual Blueprint**: Clean hand-drawn X and Y axes with directional arrows and clear axis-end labels, dividing the canvas into 4 softly tinted pastel quadrants (each with a corner badge and 2–3 concise plotted items or short bullets).
+- **Focal Anchor**: The central axis intersection and the highlighted target/top-right "sweet spot" quadrant.
+- **Connections**: Crisp perpendicular axis arrows; no tangled lines between quadrants.
+
+## 14. `comparison-matrix` (Multi-Option Feature / Spec Table)
+- **Best For**: Comparing 3–4 tools, models, pricing tiers, or architectures across 3–5 evaluation criteria.
+- **Visual Blueprint**: Clean hand-drawn rounded table grid with colored column headers (1 per option), simple row labels on the left, and crisp scannable cells using hand-drawn checkmarks, stars, or 1–3 word metrics (plus a subtle pastel highlight on the recommended column).
+- **Focal Anchor**: Highlighted "Recommended / Best Fit" column header with a small hand-drawn star badge.
+- **Connections**: Soft hand-ruled row/column dividers; generous cell padding so text never crowds borders.
+
+## 15. `tree-branching` (Taxonomies, Org / Decision Trees)
+- **Best For**: Category taxonomies, system decompositions, Yes/No decision trees, feature hierarchies.
+- **Visual Blueprint**: Single root node on the top (or left) branching cleanly through 2–3 levels into pastel-coded leaf groups, keeping sibling branches evenly spaced with clear level indentation.
+- **Focal Anchor**: The bold root node anchored at the top/left origin.
+- **Connections**: Crisp hand-drawn forked branches or elbow arrows with short branch labels (e.g., `"Yes"`, `"No"`, category tags).
+
+## 16. `structural-breakdown` (Anatomy, Dissection, Component Callouts)
+- **Best For**: Explaining the internal parts of an architecture, product, prompt, agent, or document.
+- **Visual Blueprint**: One large, iconic 2D hand-drawn central object/diagram (cross-section or clean exploded layers) occupying the center ~40% of the canvas, surrounded symmetrically by 4–6 numbered pastel callout cards on the left and right.
+- **Focal Anchor**: The large central hand-drawn illustration with distinct pastel-shaded sub-components.
+- **Connections**: Crisp straight or gently curved hand-drawn leader lines with dot endpoints pointing directly from each part to its callout card.
+
+## 17. `dashboard` (KPI Summary & Metric Board)
+- **Best For**: Quarterly reports, market snapshots, performance audits, executive metric summaries.
+- **Visual Blueprint**: Top KPI strip of 3–4 bold hand-lettered hero numbers (with tiny up/down trend arrows), paired below with 2–3 clean hand-drawn mini charts (bar chart, sparkline, donut/gauge) and a concise takeaway bar.
+- **Focal Anchor**: Oversized bold KPI metric callouts highlighted with soft pastel marker swipes.
+- **Connections**: Subtle grid alignment and small trend/delta badges; keep charts strictly 2D and uncluttered.
+
+## 18. `story-mountain` (Narrative Arc, Turning Point, Resolution)
+- **Best For**: Case studies, product narratives, crisis-to-recovery arcs, presentation storytelling (Setup → Tension → Climax → Resolution).
+- **Visual Blueprint**: A sweeping hand-drawn mountain/hill curve rising from left (Setup/Problem) to a prominent peak (Turning Point/Climax) and descending cleanly to the right (Resolution/Outcome), with 4–5 numbered milestone cards positioned along the slope.
+- **Focal Anchor**: The summit peak highlighted with a warm pastel accent badge or star icon.
+- **Connections**: Continuous bold hand-drawn arc line with directional arrow tips guiding the eye up and over the peak.
+
 ---
 
 ## Content-to-Layout Quick Selector
@@ -77,6 +125,14 @@ Choose the layout that best matches the **underlying information structure** of 
 | Recurring cycle / feedback loop | `circular-flow` | `linear-progression` |
 | Problem → Solution / Policy intervention | `bridge` | `binary-comparison` |
 | Tech stack / Priority tiers | `hierarchical-layers` | `bento-grid` |
-| Surface event vs. Deep root causes | `iceberg` | `binary-comparison` |
+| Surface event vs. Deep root causes | `iceberg` | `fishbone` |
 | Milestones / Quarterly timeline | `winding-roadmap` | `linear-progression` |
 | Overlapping domains / Intersection | `venn-diagram` | `hub-spoke` |
+| Conversion / Filtering / Drop-off stages | `funnel` | `linear-progression` |
+| Root-cause analysis / Incident postmortem | `fishbone` | `iceberg` |
+| 2×2 Priority / Positioning / SWOT | `quadrant-matrix` | `binary-comparison` |
+| 3+ Options feature or spec comparison | `comparison-matrix` | `bento-grid` |
+| Taxonomy / Category or Decision tree | `tree-branching` | `hierarchical-layers` |
+| Component anatomy / Dissection / Callouts | `structural-breakdown` | `hub-spoke` |
+| Executive KPIs / Metrics & mini charts | `dashboard` | `bento-grid` |
+| Case study / Narrative arc / Turning point | `story-mountain` | `winding-roadmap` |

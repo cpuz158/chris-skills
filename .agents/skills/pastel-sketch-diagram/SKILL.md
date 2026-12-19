@@ -3,7 +3,7 @@ name: pastel-sketch-diagram
 description: >-
   Converts technical documents, notes, market analyses, architectures, workflows,
   or concepts into publication-ready 16:9 hand-drawn colored-pencil and soft-pastel
-  sketchnote infographics. Analyzes content structure, selects from 10 visual layout
+  sketchnote infographics. Analyzes content structure, selects from 18 visual layout
   archetypes, asks the user to choose a background mode (Light paper, Dark paper,
   Pure White, or Pure Black) and label language (Korean, English, or Mixed Korean &
   English) when unspecified, composes an open-ended color theme across any hue,
@@ -30,7 +30,7 @@ Convert any source context into a **2D hand-drawn colored-pencil & chalk-pastel 
 Extract a compact blueprint from the user's context:
 1. **Headline**: 1 concise title + optional 1-line subtitle.
 2. **Fact Anchors**: Exact numbers, dates, and terms that must appear verbatim.
-3. **Layout Archetype**: Pick 1 of the 10 archetypes from [references/layouts.md](./references/layouts.md) matching the content structure.
+3. **Layout Archetype**: Pick 1 of the 18 archetypes from [references/layouts.md](./references/layouts.md) matching the content structure.
 4. **Aspect & Stated Preferences**: Default **16:9 landscape** (`9:16` or `1:1` if requested). Note whether the user already specified **background mode** (Light/Dark/White/Black) or **label language** (`ko`, `en`, or `ko+en`).
 
 ### Step 2: Confirm Missing Choices, Then Compose Color Theme
