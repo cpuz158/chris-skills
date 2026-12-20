@@ -350,7 +350,7 @@ import json, sys
 print(json.dumps({
     "conversationId": sys.argv[1],
     "annotations": {"title": sys.argv[2]}
-}, ensure_ascii=False))
+}, ensure_ascii=True))  # Pure ASCII (\uXXXX) prevents Windows curl argv encoding loss
 ' "$CONV_ID" "$TITLE_NAME")"
 
   RESP_FILE="$(mktemp)"
