@@ -1,0 +1,11 @@
+{
+  "chris-skills-update-check": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "./hooks/check_update.sh",
+        "timeout": 8
+      }
+    ]
+  }
+}

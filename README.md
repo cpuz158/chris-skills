@@ -28,6 +28,17 @@ ln -sfn ~/code/chris-skills/.agents/skills/pastel-sketch-diagram ~/.gemini/confi
 
 `~/.gemini/config/skills/` 아래에 같은 이름의 일반 폴더가 이미 있다면, 링크를 걸기 전에 해당 복사본 폴더를 먼저 지워야 합니다. 특정 프로젝트에서만 쓰고 싶다면 원하는 스킬 폴더를 `<프로젝트>/.agents/skills/` 아래에 복사하거나 링크합니다.
 
+### 새 대화 시작 시 업데이트 자동 확인 (`SessionStart` 훅)
+
+`plugins/chris-skills-update/` 플러그인을 전역 플러그인 폴더에 심볼릭 링크로 연결하면, 새 대화가 시작될 때 캐시(기본 12시간 TTL) 기반으로 원격 `origin`의 최신 커밋 여부를 확인하고 업데이트가 있을 때 사용자에게 물어봅니다.
+
+```bash
+ln -sfn ~/code/chris-skills/plugins/chris-skills-update ~/.gemini/config/plugins/chris-skills-update
+```
+
+- 확인 주기는 `CHRIS_SKILLS_CHECK_TTL`(초, 기본 `43200`) 환경 변수로 조정할 수 있습니다.
+- 오프라인이거나 로컬이 이미 최신(또는 ahead)이면 아무 알림 없이 조용히 통과합니다.
+
 ## 프리뷰 카탈로그 자동 생성
 
 새 스킬을 추가하거나 `examples/` 샘플을 바꾼 뒤 아래 스크립트를 실행하면 전체 스킬 요약표([docs/catalog.md](./docs/catalog.md))와 검색·필터가 가능한 HTML 프리뷰 갤러리([docs/index.html](./docs/index.html))가 자동으로 갱신됩니다.

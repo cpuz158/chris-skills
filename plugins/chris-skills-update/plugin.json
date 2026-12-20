@@ -1,0 +1,4 @@
+{
+  "name": "chris-skills-update",
+  "description": "새 대화 시작 시 chris-skills 원격 저장소의 최신 커밋 여부를 확인하고 업데이트를 제안하는 SessionStart 훅 플러그인"
+}
