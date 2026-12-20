@@ -15,25 +15,50 @@ Antigravity에서 반복 작업을 자동화하고 문서나 아이디어를 시
 
 Remote 프로젝트에 이 저장소(`cpuz158/chris-skills`)를 연결하면 Antigravity가 `.agents/skills/` 아래에 있는 스킬을 자동으로 인식합니다.
 
-### 로컬(WSL 및 PC)에서 심볼릭 링크로 관리하기
+### 빠른 설치 (`scripts/install.sh`)
 
-로컬에서는 이 저장소를 고정 경로(`~/code/chris-skills`)에 받아 두고, Antigravity 전역 스킬 폴더(`~/.gemini/config/skills/`)에 심볼릭 링크로 연결해 관리합니다. 파일을 복사하지 않으므로 어느 경로에서 스킬을 수정해도 `~/code/chris-skills`의 Git 변경 이력에 바로 잡힙니다.
+원하는 위치에 저장소를 받은 뒤 설치 스크립트를 실행하면 `.agents/skills/` 아래의 스킬을 설치할 수 있습니다.
 
 ```bash
-git clone git@github.com:cpuz158/chris-skills.git ~/code/chris-skills
+git clone https://github.com/cpuz158/chris-skills.git
+cd chris-skills
 
-ln -sfn ~/code/chris-skills/.agents/skills/workspace-setup ~/.gemini/config/skills/workspace-setup
-ln -sfn ~/code/chris-skills/.agents/skills/pastel-sketch-diagram ~/.gemini/config/skills/pastel-sketch-diagram
+# 기본: ~/.gemini/config/skills/ 에 복사 설치
+./scripts/install.sh
+
+# 개발·동기화용: 심볼릭 링크로 연결 (git pull만으로 즉시 반영)
+./scripts/install.sh --symlink
+
+# 선택: 새 대화 시작 시 원격 최신 버전 여부를 확인하는 SessionStart 훅까지 연결
+./scripts/install.sh --symlink --auto-update
 ```
 
-`~/.gemini/config/skills/` 아래에 같은 이름의 일반 폴더가 이미 있다면, 링크를 걸기 전에 해당 복사본 폴더를 먼저 지워야 합니다. 특정 프로젝트에서만 쓰고 싶다면 원하는 스킬 폴더를 `<프로젝트>/.agents/skills/` 아래에 복사하거나 링크합니다.
+주요 옵션:
+- `--target <경로>`: 설치 위치를 바꿉니다(예: 특정 프로젝트만 쓰려면 `--target /path/to/project/.agents/skills`).
+- `--skill <이름>`: 원하는 스킬만 골라 설치합니다(여러 번 지정 가능).
+- `--force`: 대상 경로에 같은 이름의 일반 폴더가 이미 있을 때 교체합니다.
+- `--dry-run`: 실제 변경 없이 실행될 작업만 미리 확인합니다.
+
+### 수동으로 설치하기
+
+- **특정 프로젝트에서만 사용하기**: 원하는 스킬 폴더를 `<프로젝트>/.agents/skills/` 아래에 복사하거나 링크합니다.
+- **전역으로 직접 링크하기** (저장소를 수정하며 관리할 때): 클론한 저장소 폴더에서 실행합니다.
+
+```bash
+REPO_DIR="$(pwd)"
+mkdir -p ~/.gemini/config/skills
+
+for skill in "$REPO_DIR"/.agents/skills/*/; do
+  ln -sfn "$skill" ~/.gemini/config/skills/"$(basename "$skill")"
+done
+```
 
 ### 새 대화 시작 시 업데이트 자동 확인 (`SessionStart` 훅)
 
-`plugins/chris-skills-update/` 플러그인을 전역 플러그인 폴더에 심볼릭 링크로 연결하면, 새 대화가 시작될 때 캐시(기본 12시간 TTL) 기반으로 원격 `origin`의 최신 커밋 여부를 확인하고 업데이트가 있을 때 사용자에게 물어봅니다.
+`./scripts/install.sh --auto-update`를 실행하거나 `plugins/chris-skills-update/`를 전역 플러그인 폴더에 심볼릭 링크로 연결하면, 새 대화가 시작될 때 캐시(기본 12시간 TTL) 기반으로 원격 `origin`의 최신 커밋 여부를 확인하고 업데이트가 있을 때 사용자에게 물어봅니다.
 
 ```bash
-ln -sfn ~/code/chris-skills/plugins/chris-skills-update ~/.gemini/config/plugins/chris-skills-update
+ln -sfn "$(pwd)/plugins/chris-skills-update" ~/.gemini/config/plugins/chris-skills-update
 ```
 
 - 확인 주기는 `CHRIS_SKILLS_CHECK_TTL`(초, 기본 `43200`) 환경 변수로 조정할 수 있습니다.
@@ -56,7 +81,14 @@ chris-skills/
 │   ├── catalog.md
 │   └── index.html
 ├── scripts/
-│   └── generate_catalog.py
+│   ├── generate_catalog.py
+│   └── install.sh
+├── plugins/
+│   └── chris-skills-update/
+│       ├── hooks.json
+│       ├── plugin.json
+│       └── hooks/
+│           └── check_update.sh
 └── .agents/
     └── skills/
         └── <skill-name>/
